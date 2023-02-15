@@ -8,17 +8,18 @@ ProffieOSx is a customized version of ProffieOS. If you're not familiar with Pro
 Although ProffieOSx relies heavily on ProffieOS, not all the features of OS are compatible with OSx and most of what's documented about OS is obsolete under OSx. This documentation covers mainly the OSx alterations of ProffieOS.
 ##### OSx Alterations:
 - __Runtime configuration__: blades, presets, motion sensitivities... are all defined by files instead of code. This allows remote configuration without the need to rewrite the firmware. Styles are still defined in firmware (for now), so editing the style library still requires a firmware overwrite.
-- __On-board Menus__: General purpose ticking and scrolling menu based on twist gestures. The 'Twist & Tick' menus are used by the UltraSaber prop to control preset, color, volume, brightness and master sensitivity.
+- __UltraSaber Prop__: this is the default prop of ProffieOSx and features stealth mode, single-button saber controls with on-board menus and updated persistent effects.
+- __On-board Menus__: general purpose ticking and scrolling menu based on twist gestures. 
 - __Colorimetric LED Driver__: a full replacement of ProffieOS's PWM driver, allowing colorimetric control of analog LEDs.
-- __Power Manager__: 
-- __Extended Interface__: 
+- __Power Manager__: handles peripheral power requests and allows sub-milliamper deep sleep with context preservation, eliminating the need for any hardware power switch.
+- __Extended Interface__: extends ASCII commands set and introduces binary communication, allowing high data rate transfers.
 
 
 
 ---
 ## How to install
 1. Prepare the [ProffieOS setup](https://pod.hubbe.net/proffieboard-setup.html).
-2. Open Arduino, go to 'Preferences' and add the following Board Manager URL: https://ultraproffie.com/package_ultraproffie_index.json in Board Manager 
+2. Open Arduino, go to 'Preferences' and add the following Board Manager URL: https://ultraproffie.com/package_ultraproffie_index.json 
 3. Go to 'Boards Manager' and install the 'UltraProffie' package.
 4. Download the [ProffieOSx source code](../) and open ProffieOS.ino.
 5. Select the appropriate board in Arduino. Make sure that the selected operating system is ProffieOSx.
