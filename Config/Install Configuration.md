@@ -7,7 +7,7 @@
 ## Overview
 The install configuration specifies the parameters of the hardware peripherals that the board must control, such as blades, audio amplifier or battery charger. Normally it is the job of the __installer__, the person / company installing the board in a hilt, to setup the install configuration, and this must be done responsibly as improper configuration can damage the hardware. For warranty concerns, access to the install configuration is restricted for the end user.
 
-The install configuration is defined by the __install.cod__ file - see [COD and XML files](COD_and_XML.md) for details. This file can be generated from a human-readable XML file converted into a COD file using the 'Advanced' section on ultraproffie.com, but this is the hard way. The easy way is to let UltraProffie Launcher, the software interface hosted on ultraproffie.com, to manipulate the installation file. UltraProffie Launcher only runs on Google Chrome.
+The install configuration is defined by the __install.cod__ file - see [COD and XML files](COD-and-XML) for details. This file can be generated from a human-readable XML file converted into a COD file using the 'Advanced' section on ultraproffie.com, but this is the hard way. The easy way is to let UltraProffie Launcher, the software interface hosted on ultraproffie.com, to manipulate the installation file. UltraProffie Launcher only runs on Google Chrome.
 
 ---
 ## Installation file: install.cod
