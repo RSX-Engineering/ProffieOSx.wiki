@@ -212,7 +212,7 @@ An analog LED is specified as a collection of analog LED channels. A complete de
 * a driver for each emitter
 * a color renderer
 
-The pin assignments are not included in the LED definition, as those are install parameters. For details about install configuration, see [OSx Configuration](link_to_file).
+The pin assignments are not included in the LED definition, as those are install parameters. For details about install configuration, see [OSx Configuration](Install-Configuration).
 
 Analog LEDs are normally specified in a structure stored in a COD file, which references by ID the data required by drivers and color renderers. 
 
@@ -258,7 +258,7 @@ install -u-> AnalogLED
 ledlib .u.> AnalogLED 
 @enduml
 ```
-The COD entry defining an analog LED is defined by an XML entry buit on the template below. For details about COD files, see [COD and XML](common/COD_and_XML.md) .
+The COD entry defining an analog LED is defined by an XML entry buit on the template below. For details about COD files, see [COD-and-XML](COD_and_XML) .
 
 ```xml
 <AnalogLED BinOrder="?">  <!--! set BinOrder !-->

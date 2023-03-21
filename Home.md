@@ -36,7 +36,7 @@ Although ProffieOSx relies heavily on ProffieOS, not all the features of OS are 
 * [Proffieboard V2](https://fredrik.hubbe.net/lightsaber/v5/board22.html) 
 
 ##### Core
-* [COD and XML files](COD_and_XML) 
+* [COD and XML files](COD-and-XML) 
 * [Analog LEDs](Analog-LEDs) 
 * [Power Manager](Power-Manager) (coming soon)
 
