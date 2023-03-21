@@ -178,7 +178,7 @@ CODsource:  (uint8[0]) ->
 636f645f763032000274620000000600020075696e74380000030d0f1428350a14141332007307000000120000a4709d3f737472696e675f656e7472790000000000000000000000768bf3bf
 ```
 
-The entries of a COD file are searched sequentially and the data is extracted by mapping the binary entries to pre-defined arrays or data structures in firmware. This allows fast extraction of structured data with no need for parsing or numeric conversion, so COD files can handle large amounts of data without a significant performance penalty. More details about using COD files in firmware can be found in the [COD Reader](codReader.md) paragraph.
+The entries of a COD file are searched sequentially and the data is extracted by mapping the binary entries to pre-defined arrays or data structures in firmware. This allows fast extraction of structured data with no need for parsing or numeric conversion, so COD files can handle large amounts of data without a significant performance penalty. More details about using COD files in firmware can be found in the [COD Reader](COD-Reader) paragraph.
 
 
 ---
