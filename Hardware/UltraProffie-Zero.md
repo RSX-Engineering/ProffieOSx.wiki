@@ -18,11 +18,9 @@ More technical details can be found in the [Guide](https://ultraproffie.com/down
 
 ## Architecture
 The block diagram below is intended to support firmware debug & development, but does not present implementation details. UltraProffie Zero hardware design is property of RSX Engineering.
-```plantuml
-@startuml
-    !include UltraProffie-Zero Hardware.plantuml
-@enduml
-```
+
+
+![Class diagram](http://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/wiki/RSX-Engineering/ProffieOSx/Hardware/UltraProffieZeroHardware.plantuml)
 
 
 
