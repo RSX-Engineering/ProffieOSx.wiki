@@ -181,7 +181,7 @@ Transfer functions allow the specification of an enhancement curve, thus providi
 
 The CRM renderer implements a linear transformation between the device-independent color space of the RGB control value and the color space of the 1, 2 or 3 output channels controlled by the renderer:
 
-$\begin{pmatrix}
+$$\begin{pmatrix}
    brightness[0]\\
    brightness[1] \\
    brightness[2] \\
@@ -195,7 +195,7 @@ $\begin{pmatrix}
    R \\
    G \\
    B \\
-\end{pmatrix}$
+\end{pmatrix}$$
 
 The color rendering matrix is obtained from colorimetric measurements of:
 * The representation of the three emitters in the RGB space
