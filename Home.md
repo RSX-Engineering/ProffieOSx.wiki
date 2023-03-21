@@ -21,7 +21,7 @@ Although ProffieOSx relies heavily on ProffieOS, not all the features of OS are 
 1. Prepare the [ProffieOS setup](https://pod.hubbe.net/proffieboard-setup.html).
 2. Open Arduino, go to 'Preferences' and add the following Board Manager URL: https://ultraproffie.com/package_ultraproffie_index.json 
 3. Go to 'Boards Manager' and install the 'UltraProffie' package.
-4. Download the [ProffieOSx source code](link) and open ProffieOS.ino.
+4. Download the [ProffieOSx source code](https://github.com/RSX-Engineering/ProffieOSx) and open ProffieOS.ino.
 5. Select the appropriate board in Ardunio. Make sure that the selected operating system is ProffieOSx.
 6. Verify and upload as usual. 
 6. Copy the [board files](https://ultraproffie.com/pages/board_files), as well as any sound fonts and tracks you want, to the SD card. If your board is not equipped with an SD card, go to [ultraproffie.com](https://ultraproffie.com/), connect via USB and use 'Restore factory defaults' and 'Write font'.
