@@ -132,7 +132,7 @@ OSx supports multiple types of renderers, interchangeable through the common int
 #### Direct Renderer
 This is a 1, 2 or 3-channel renderer that simply scales each input color to a proportional brightness:
 
-$\begin{pmatrix}
+$$\begin{pmatrix}
    brightness[0] \\
    brightness[1] \\
    brightness[2] \\
@@ -141,7 +141,7 @@ $\begin{pmatrix}
    R \\
    G \\
    B \\
-\end{pmatrix}$
+\end{pmatrix}$$
 
 The default value of $scale$ is 257, which scales [0,255] to [0,65535]. By adjusting the integer value of $scale$, a further gain of [0.003891, 10] can be applied.
 
