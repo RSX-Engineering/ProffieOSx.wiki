@@ -1,0 +1,33 @@
+@startuml
+   skinparam linetype ortho
+   [SimpleBlade] as Blade
+   package xAnalogLED #GhostWhite {
+        node "xAnalogLED_Channel" as Led1 #White {
+            [xColorRenderer\n(RGB CRM)] as Renderer
+            [xAnalogLED_Driver\n(Red)] as Driver1
+            Driver1 --> pwm_pin1  : "regVal"
+            [xAnalogLED_Driver\n(Green)] as Driver2
+            Driver2 --> pwm_pin2  : "regVal"
+            [xAnalogLED_Driver\n(Blue)] as Driver3
+            Driver3 --> pwm_pin3  : "regVal"
+            Renderer -r-> Driver1 : "br."
+            Renderer -r-> Driver2 : "brightness"
+            Renderer -r-> Driver3 : "brightness"
+            Driver1 -[hidden]d-> Driver2
+            Driver2 -[hidden]d-> Driver3
+        }
+        node "xAnalogLED_Channel" as Led2 #White {
+            [xColorRenderer\n(Sat. enhancer)] as Renderer2
+            [xAnalogLED_Driver\n(White)] as Driver4
+            Driver4 -d-> pwm_pin4  : "regVal"
+             Renderer2 -d-> Driver4  : "brightness"
+        }
+        Led1 -[hidden]d-> Led2
+
+        hexRGB --> Renderer : "ctrlVal"
+        hexRGB  -> Renderer2 : "ctrlVal"
+        Blade -d-> hexRGB
+        
+   }
+
+@enduml

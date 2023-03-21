@@ -1,0 +1,73 @@
+@startuml
+    hide class circle
+    skinparam linetype ortho
+    package "file.XML" as XML {
+      rectangle entries {
+        
+      }
+      rectangle header {
+        
+      }
+    }
+    package "file.COD" as COD {
+      class bin {
+          ID : uint16
+          Handler : uint16
+          Size : uint32
+          CRC32 : uint32
+          ..
+          ...
+          binary data
+          ...
+      }      
+        class struct {
+          ID : uint16
+          Handler : uint16
+          Size : uint16
+          ..
+          ...
+          struct fields
+          ...
+      }
+      class table {
+          ID : uint16
+          Handler : uint16
+          Size[2] : uint16
+          Type : enum
+          ..
+          ...
+          table data
+          ...
+      }
+      table -[hidden]r-> struct
+      struct -[hidden]r-> bin
+      note left of table::type #AliceBlue
+        <u>supported types: 
+        double , float,
+        uint8, int8,
+        uint16, int16,
+        uint32, int32
+      end note
+    }
+    XML -[bold]d->  COD 
+    
+    
+    package RAM {
+      rectangle array {
+      }
+      rectangle structure {        
+      }
+      rectangle "byte array" as byteArray {        
+      }
+      array -[hidden]r-> structure
+      structure -[hidden]r-> byteArray
+      table .d.> array
+      struct .d.> structure
+      bin .d.> byteArray
+
+
+
+    }
+    COD -[bold]d->  "codReader      " RAM 
+
+@enduml

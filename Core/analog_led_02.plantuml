@@ -1,0 +1,8 @@
+@startuml
+    skinparam linetype ortho
+    class xAnalogLED_DriverInterface
+    hide xAnalogLED_DriverInterface circle
+    xAnalogLED_DriverInterface <|-d- xAnalogLED_Driver_Direct
+    xAnalogLED_DriverInterface <|-l- xAnalogLED_Driver_Legacy
+    xAnalogLED_DriverInterface <|-r- xAnalogLED_Driver_photoPWL 
+@enduml

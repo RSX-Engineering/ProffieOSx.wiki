@@ -1,0 +1,40 @@
+@startuml
+skinparam linetype ortho
+
+package "AnalogLED" {
+    rectangle xAnalogLED_Channel {
+        [xAnalogLED_Driver] 
+        [xColorRenderer] 
+        database Legacy_LEDspecs #AliceBlue
+        database pPWL_PhotoData #AliceBlue
+        database "TransferFunction\n<uint8>" as TransferFunction #White
+        database HSL_Enhancer #AliceBlue
+        database "TransferFunction\n<uint16>" as TransferFunctionPWL #White
+        database "Color Rendering Matrix" as CRM #AliceBlue
+    }
+        
+    database AnalogLEDChannel #AliceBlue
+    database "AnalogLEDChannel" as Channel2 #AliceBlue
+
+
+    Legacy_LEDspecs -u-> xAnalogLED_Driver
+    pPWL_PhotoData --> xAnalogLED_Driver
+
+    HSL_Enhancer --> xColorRenderer
+    TransferFunction ..> HSL_Enhancer
+    TransferFunctionPWL ..> CRM
+
+    CRM --> xColorRenderer
+    AnalogLEDChannel -d-> xAnalogLED_Channel
+
+    rectangle "xAnalogLED_Channel \n\n\n\n\n\n\n..." as ch2 #White
+    Channel2 -d-> ch2
+    }
+
+
+
+folder "install.cod" as install #TECHNOLOGY
+folder "ledlib.cod" as ledlib #TECHNOLOGY
+install -u-> AnalogLED 
+ledlib .u.> AnalogLED 
+@enduml

@@ -1,0 +1,8 @@
+@startuml
+    skinparam linetype ortho
+    class xColorRenderer_Interface
+    hide xColorRenderer_Interface circle
+    xColorRenderer_Interface <|-d- xColorRenderer_Direct
+    xColorRenderer_Interface <|-l- xColorRenderer_HSLe
+    xColorRenderer_Interface <|-r- xColorRenderer_CRM 
+@enduml
