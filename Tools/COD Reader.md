@@ -6,7 +6,7 @@
 ---
 ## Overview
 The COD Reader is the firmware module that allows the board to read (and ocasionally overwrite) COD files. Those are binary files generated from human-readable/writeable XML files, that can contain any kind of data that the firmware might need to use. To create a COD file (on a computer):
-1. Create / edit an XML file with the desired data fields - see [COD and XML files](COD_and_XML.md) for details. Make sure the IDs and handlers match the code expectations.
+1. Create / edit an XML file with the desired data fields - see [COD and XML files](COD-and-XML) for details. Make sure the IDs and handlers match the code expectations.
 2. Convert the XML file to a COD file using the XML2COD converter available at ultraproffie.com, under "Advanced".
 3. Copy the COD file on the board's SD card.
 
