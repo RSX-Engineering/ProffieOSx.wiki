@@ -95,8 +95,7 @@ The linearity of the legacy driver relies on two assumptions:
 
 Due to those factors, the linearity of the legacy driver is highly dependant on the LED emitter and resistor value.
 
-<img src="./img/ctrlc_legacy.png" alt="drawing" width="1200"/>
-[[https://github.com/RSX-Engineering/ProffieOSx/wiki/ctrlc_legacy.png|alt=octocat]]
+<img src="Core/img/ctrlc_legacy.png" alt="drawing" width="1200"/>
 
 
 #### pPWL Driver
