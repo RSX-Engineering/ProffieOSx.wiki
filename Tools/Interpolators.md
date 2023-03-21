@@ -45,13 +45,8 @@ Interpolators are defined as templates of two data types:
 
 Unless specialized to handle specific combinations of REFT and WORKT, interpolator types must be chosen so that: $WORKT$ can represent $ -REFT^2$
 
-```plantuml
-@startuml
-    !include pOSx67_common_xInterpolator_UMLClass.plantuml
-    title __Class diagram__
-    skinparam TitleFontSize 16
-@enduml
-```
+![Class diagram](http://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/wiki/RSX-Engineering/ProffieOSx/Tools/pOSx67_common_xInterpolator_UMLClass.plantuml)
+
 
 ---
 ## Usage

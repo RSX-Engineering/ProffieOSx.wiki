@@ -18,13 +18,10 @@ The main class of the COD Reader is __xCodReader__. It uses a __CodEntry__ union
 
 More details on implementation in the static diagram below:
 
-```plantuml
-@startuml
-    !include pOSx67_common_xCodReader_UMLclass.plantuml
-    title __Class diagram__
-    skinparam TitleFontSize 16
-@enduml
-```
+
+![Class diagram](http://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/wiki/RSX-Engineering/ProffieOSx/Tools/pOSx67_common_xCodReader_UMLclass.plantuml)
+
+
 
 ## Usage    
 1. Declare a data variable to hold a COD entry in RAM:
