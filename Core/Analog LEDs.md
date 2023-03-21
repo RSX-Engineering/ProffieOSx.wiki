@@ -84,7 +84,7 @@ $regVal = scale * brightness$
 
 #### Legacy Driver
 The legacy driver is based on the electrical model of a resistor-limited LED driven by a pulse-width modulated voltage source. 
-<img src="./img/led_legacy.png" alt="drawing" width="800"/>
+<img src="Core/img/led_legacy.png" alt="drawing" width="800"/>
 Based on this model, the legacy driver aims to control the current through the LED in a proportional relation with the driver's input (brightness):
 
 $I_{LED} = \frac{brightness}{65535} * MaxAmps$
@@ -102,14 +102,14 @@ Due to those factors, the linearity of the legacy driver is highly dependant on 
 
 "p" stands for "__photometric__" because the pPWL driver aims to control a photometric quantity (luminance) rather than an electrical one (current). For that it needs measurements of luminance vs. register value at constant voltage and constant temperature. After normalization and inversion we get the control curve the driver needs to implement:
 
-<img src="./img/ctrl_ppwl.png" alt="drawing" width="800"/>
+<img src="Core/img/ctrl_ppwl.png" alt="drawing" width="800"/>
 
 The pPWL driver aproximates the control curve by __piecewise linear__ (PWL) interpolation between voltage-dependent reference points. The reference points are recalculated when battery voltage changes more than a certain threshold, by another piecewise linear interpolation. For details about the OSx interpolators see the paragraph on [xInterpolators](link_to_file).
 
 By characterizing directly the brightness vs. register value relationship, the pPWL driver compensates in a single curve most of the non-linearities of the electrical circuit, so it provides enough linearity to allow accurate color rendering. This comes at the cost of the requirement of specific photometric data for each LED model and board model.
 
 
-<img src="./img/ctrlc_ppwl.png" alt="drawing" width="1200"/>
+<img src="Core/img/ctrlc_ppwl.png" alt="drawing" width="1200"/>
 
 
 ---
@@ -170,7 +170,7 @@ The hue enhancer is suitable for controlling chromatic enhancement LEDs, for ins
 
 All three types of HSL enhancers can be controlled by $gain$ (which determines the value of $scale$) __OR__ by a 8-bit __transfer function__ which directly specify the relationship between the unscaled $h$, $s$ or $l$ and the output brightness; $gain$ is not applied to a transfer function but the transfer function itself, although defined on 8 bits so with [0, 255] output range, magically scales it's output to the brightness range of [0, 65535].
 
-<img src="./img/hsle_tf.png" alt="drawing" width="1000"/>
+<img src="Core/img/hsle_tf.png" alt="drawing" width="1000"/>
 
 Transfer functions allow the specification of an enhancement curve, thus providing an additional level of control to the HSL enhancement renderer.
 
