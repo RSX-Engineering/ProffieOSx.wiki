@@ -40,7 +40,7 @@ The xProbe class extends the functionality of ScopedCycleCounter and LoopCounter
 <br>
 ## Details
 
-![Class diagrama](http://www.plantuml.com/plantuml/proxy?cache=no&src=https://https://raw.githubusercontent.com/wiki/RSX-Engineering/ProffieOSx/Tools/pOSx65_common_xProbe_UMLclass.plantuml)
+![Class diagrama](http://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/wiki/RSX-Engineering/ProffieOSx/Tools/pOSx65_common_xProbe_UMLclass.plantuml)
 
 
 ![Class diagram](http://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/wiki/RSX-Engineering/ProffieOSx/Tools/pOSx65_common_xProbe_UMLseq.plantuml)
