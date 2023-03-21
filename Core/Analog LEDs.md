@@ -77,7 +77,7 @@ OSx supports multiple types of drivers, interchangeable through the common inter
 #### Direct Driver
 The direct driver implements a simple proportionality relation:
 
-$ regVal = scale * brightness $
+$regVal = scale * brightness$
 
  The direct driver is only suitable for calibration measurements or if the LED is controlled by a PWM-driven current regulator. Do not use the direct driver with resistor-limited LEDs!!!
 
@@ -87,11 +87,11 @@ The legacy driver is based on the electrical model of a resistor-limited LED dri
 <img src="./img/led_legacy.png" alt="drawing" width="800"/>
 Based on this model, the legacy driver aims to control the current through the LED in a proportional relation with the driver's input (brightness):
 
-$ I_{LED} = \frac{brightness}{65535} * MaxAmps $
+$I_{LED} = \frac{brightness}{65535} * MaxAmps$
 
 The linearity of the legacy driver relies on two assumptions:
 1. Linearity of the (voltage)-(current) characteristic of the LED, as it's electrical model is limited to two voltage-current points, which can only define a line. This assumption is never true, as the datasheet of any LED will clarify.
-2. Linearity of the (duty cycle)-(current) characteristic. This is never entirely true because of (1), but it is almost true if the LED never gets into overdrive, meaning the instantaneos value of $ I_{LED} $ never exceeds $ MaxAmps $. Not getting the LED into overdrive even at fully charged battery requires a large current-limiting resistor, which is impractical, so most LEDs will be occasionally overdriven.
+2. Linearity of the (duty cycle)-(current) characteristic. This is never entirely true because of (1), but it is almost true if the LED never gets into overdrive, meaning the instantaneos value of $I_{LED}$ never exceeds $MaxAmps$. Not getting the LED into overdrive even at fully charged battery requires a large current-limiting resistor, which is impractical, so most LEDs will be occasionally overdriven.
 
 Due to those factors, the linearity of the legacy driver is highly dependant on the LED emitter and resistor value.
 
@@ -132,7 +132,7 @@ OSx supports multiple types of renderers, interchangeable through the common int
 #### Direct Renderer
 This is a 1, 2 or 3-channel renderer that simply scales each input color to a proportional brightness:
 
-$ \begin{pmatrix}
+$\begin{pmatrix}
    brightness[0] \\
    brightness[1] \\
    brightness[2] \\
@@ -141,29 +141,28 @@ $ \begin{pmatrix}
    R \\
    G \\
    B \\
-\end{pmatrix} 
-$
+\end{pmatrix}$
 
-The default value of $ scale $ is 257, which scales [0,255] to [0,65535]. By adjusting the integer value of $ scale $, a further gain of [0.003891, 10] can be applied.
+The default value of $scale$ is 257, which scales [0,255] to [0,65535]. By adjusting the integer value of $scale$, a further gain of [0.003891, 10] can be applied.
 
 
 #### HSL Enhancer
 The HSL Enhancer is a single-output renderer that responds to the hue, saturation or luminance of the RGB control value. If used as a multi-channel renderer, it will provide the same brightness on all channels.
 
 Depending on how it is configured, a HSL enhancer will provide an output proportional to one of the following parameters of the RGB control value:
-*   __Lightness__ (type = 'l'): brightness will be proportional with the average of $ Cmax = max(R,G,B) $ and $ Cmin = min(R,G,B) $. This renderer is suitable for monochromatic LEDs.
+*   __Lightness__ (type = 'l'): brightness will be proportional with the average of $Cmax = max(R,G,B)$ and $Cmin = min(R,G,B)$. This renderer is suitable for monochromatic LEDs.
 
-$ h = scale * \frac{Cmax + Cmin}{2}  $
+$h = scale * \frac{Cmax + Cmin}{2}$
 
 Just like for the direct renderer, the integer $scale$ defaults to 257 and applies a gain of [0.003891, 10].
 
 *   __Saturation__ (type = 's'): brightness will be proportional with the "whiteness" of the RGB control value, which is the inverse of the saturation (saturation as in HSV, since the "S" in HSL has little to do with actual color saturation...). This renderer is suitable for white LEDs used to enhance flash effects. 
 
-$ s = scale * \frac{256 * Cmax}{Cmax - Cmin}  $
+$s = scale * \frac{256 * Cmax}{Cmax - Cmin}$
 
 *   __Hue__ (type = 'h'): this renderer responds only to a __target color__, providing an output proportional to the content of that color in the RGB control value. The brightness provided by this renderer is proportional to average of the control R, G, B components weighted by the target R, G, B components, scaled with the inverse of saturation so it won't alter the white ballance:
 
-$ h = scale * \frac{R*targetR + G*targetG + B*targetB}{targetR + targetG + targetB} * \frac{Cmax-Cmin}{Cmax}  $
+$h = scale * \frac{R*targetR + G*targetG + B*targetB}{targetR + targetG + targetB} * \frac{Cmax-Cmin}{Cmax}$
 
 The hue enhancer is suitable for controlling chromatic enhancement LEDs, for instance the amber emitter of an RGBA LED. It kinda can be used to render full spectrum on RGB LEDs, with gains or transfer functions controlling the white ballance, but the color rendering matrix is more computationally efficient.
 
@@ -179,7 +178,7 @@ Transfer functions allow the specification of an enhancement curve, thus providi
 
 The CRM renderer implements a linear transformation between the device-independent color space of the RGB control value and the color space of the 1, 2 or 3 output channels controlled by the renderer:
 
-$ \begin{pmatrix}
+$\begin{pmatrix}
    brightness[0]\\
    brightness[1] \\
    brightness[2] \\
@@ -193,8 +192,7 @@ $ \begin{pmatrix}
    R \\
    G \\
    B \\
-\end{pmatrix} 
-$
+\end{pmatrix}$
 
 The color rendering matrix is obtained from colorimetric measurements of:
 * The representation of the three emitters in the RGB space

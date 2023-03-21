@@ -43,7 +43,7 @@ Interpolators are defined as templates of two data types:
 * __REFT__ = reference type: the data type used to reprezent the reference points (interpolation table)
 * __WORKT__ = working type: the data type used to calculate and output interpolated values
 
-Unless specialized to handle specific combinations of REFT and WORKT, interpolator types must be chosen so that: $ WORKT$ can represent $ -REFT^2 $
+Unless specialized to handle specific combinations of REFT and WORKT, interpolator types must be chosen so that: $WORKT$ can represent $ -REFT^2$
 
 ```plantuml
 @startuml
@@ -81,7 +81,7 @@ Unless specialized to handle specific combinations of REFT and WORKT, interpolat
 
     Once .SpeedUp() successfully run on an interpolator, the pre-calculated values will be used by .Get() until the interpolator is un-initialized by .Free()
 
-5. Calculate $ y=f(x) $
+5. Calculate $y=f(x)$
 
         .Get(x)
 
