@@ -152,19 +152,19 @@ The HSL Enhancer is a single-output renderer that responds to the hue, saturatio
 Depending on how it is configured, a HSL enhancer will provide an output proportional to one of the following parameters of the RGB control value:
 *   __Lightness__ (type = 'l'): brightness will be proportional with the average of $Cmax = max(R,G,B)$ and $Cmin = min(R,G,B)$. This renderer is suitable for monochromatic LEDs.
 
-$l = scale * \frac{Cmax + Cmin}{2}$
+$$l = scale * \frac{Cmax + Cmin}{2}$$
 
 Just like for the direct renderer, the integer $scale$ defaults to 257 and applies a gain of [0.003891, 10].
 
 *   __Saturation__ (type = 's'): brightness will be proportional with the "whiteness" of the RGB control value, which is the inverse of the saturation (saturation as in HSV, since the "S" in HSL has little to do with actual color saturation...). This renderer is suitable for white LEDs used to enhance flash effects. 
 
-$s = scale * \frac{256 * Cmax}{Cmax - Cmin}$
+$$s = scale * \frac{256 * Cmax}{Cmax - Cmin}$$
 
 *   __Hue__ (type = 'h'): this renderer responds only to a __target color__, providing an output proportional to the content of that color in the RGB control value. The brightness provided by this renderer is proportional to average of the control R, G, B components weighted by the target R, G, B components, scaled with the inverse of saturation so it won't alter the white ballance:
 
 
 
-$$h=scale*\frac{R*targetR+G*targetG+B*targetB}{targetR+targetG+targetB}\*\frac{Cmax-Cmin}{Cmax}$$
+$$h=scale*\frac{R\*targetR+G\*targetG+B\*targetB}{targetR+targetG+targetB}\*\frac{Cmax-Cmin}{Cmax}$$
 
 
 The hue enhancer is suitable for controlling chromatic enhancement LEDs, for instance the amber emitter of an RGBA LED. It kinda can be used to render full spectrum on RGB LEDs, with gains or transfer functions controlling the white ballance, but the color rendering matrix is more computationally efficient.
