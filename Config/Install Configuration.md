@@ -18,73 +18,8 @@ The installation file uses several entries to define the install configuration:
 
 The structure of install.cod is illustrated by the diagram below:
 
-```plantuml
-@startuml
-package "install.cod" as installCOD {
-    map "**AnalogBlade**" as AnalogBlade {
-        ID => local (<1000)
-        Handler => 10
-        BladeType => 'a'
-        nLEDS => 1...4
-        ledID => | 1 | 2 | 3 | 4 |
-        pins => | 1-1 | 1-2 | 1-3 | 1-4 |\n| 2-1 | 2-2 | 2-3 | 2-4 |\n| 3-1 | 3-2 | 3-3 | 3-4 |\n| 4-1 | 4-2 | 4-3 | 4-4 |
-        brightness => 0..1
-    }
+![Class diagram](http://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/wiki/RSX-Engineering/ProffieOSx/Config/install_01.plantuml)
 
-    map "**PixelBlade**" as PixelBlade {
-        ID => local (<1000)
-        Handler => 10
-        BladeType => 'p'
-        driverID =>
-        pin => 
-        brightness => 0..1
-    }
-
-
-
-    map "**Install**" as Install {
-        ID => 1..10
-        Handler => 11
-        nButtons => 1
-        nBlades => 1 .. supported blades
-        bladeID => | 1 | 2 | 3 | 4 | 5 | 6 |
-        maxVolume => 0..1 (gain)
-        charge => 0 / 0.85 / 1 [Amps]
-        APOtime => 10...600 [sec]
-    }
-} 
-package "ledlib.cod" as ledlib {
-    map "**AnalogLED**" as AnalogLED {
-        ID => 4000+
-        Handler => 113
-        ... =>
-    }
-    note bottom of AnalogLED #AliceBlue
-        See Analog LED for details
-    end note
-
-    map "**PixelDriver**" as PixelDriver {
-        ID => 5000+
-        Handler => 120
-        DriverType  => 't' (timer-based)
-        nPixels => 1...maxLedsPerStrip
-        byteOrder => 2 (GRB)
-        frequency => 740 [kHz]
-        reset => 300 [us]
-        t0h => 294 [ns]
-        t1h => 892 [ns]
-        pwrOffDelay => 3000 [ms]
-    }
-
-}
-
-Install::bladeID --> AnalogBlade
-Install::bladeID --> PixelBlade
-AnalogBlade::ledID --> AnalogLED   
-PixelBlade::driverID --> PixelDriver
-
-@enduml
-```
 
 The LED definitions used by both analog and pixel blades are normally stored in the LED Library __ledlib.cod__, but this is optional, such definitions can be located in the install file as well. Pin assignments for all LEDs are not defined in the LED library, this information is allways part of install configuration and it is specified at blade level.
 
