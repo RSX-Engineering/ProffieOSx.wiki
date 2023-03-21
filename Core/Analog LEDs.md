@@ -104,7 +104,7 @@ Due to those factors, the linearity of the legacy driver is highly dependant on 
 
 <img src="Core/img/ctrl_ppwl.png" alt="drawing" width="800"/>
 
-The pPWL driver aproximates the control curve by __piecewise linear__ (PWL) interpolation between voltage-dependent reference points. The reference points are recalculated when battery voltage changes more than a certain threshold, by another piecewise linear interpolation. For details about the OSx interpolators see the paragraph on [xInterpolators](link_to_file).
+The pPWL driver aproximates the control curve by __piecewise linear__ (PWL) interpolation between voltage-dependent reference points. The reference points are recalculated when battery voltage changes more than a certain threshold, by another piecewise linear interpolation. For details about the OSx interpolators see the paragraph on [xInterpolators](Interpolators).
 
 By characterizing directly the brightness vs. register value relationship, the pPWL driver compensates in a single curve most of the non-linearities of the electrical circuit, so it provides enough linearity to allow accurate color rendering. This comes at the cost of the requirement of specific photometric data for each LED model and board model.
 
