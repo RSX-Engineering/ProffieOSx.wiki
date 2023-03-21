@@ -17,41 +17,8 @@ One or more analog LEDs can be assigned to a blade. Common configurations for an
 * RGB LEDs: one 3-emitter channel
 * RGB LEDs with flash: one 3-emitter channel + one single-emitter channel. This AnalogLED configuration is exemplified below:
 
-```plantuml
-@startuml
-   skinparam linetype ortho
-   [SimpleBlade] as Blade
-   package xAnalogLED #GhostWhite {
-        node "xAnalogLED_Channel" as Led1 #White {
-            [xColorRenderer\n(RGB CRM)] as Renderer
-            [xAnalogLED_Driver\n(Red)] as Driver1
-            Driver1 --> pwm_pin1  : "regVal"
-            [xAnalogLED_Driver\n(Green)] as Driver2
-            Driver2 --> pwm_pin2  : "regVal"
-            [xAnalogLED_Driver\n(Blue)] as Driver3
-            Driver3 --> pwm_pin3  : "regVal"
-            Renderer -r-> Driver1 : "br."
-            Renderer -r-> Driver2 : "brightness"
-            Renderer -r-> Driver3 : "brightness"
-            Driver1 -[hidden]d-> Driver2
-            Driver2 -[hidden]d-> Driver3
-        }
-        node "xAnalogLED_Channel" as Led2 #White {
-            [xColorRenderer\n(Sat. enhancer)] as Renderer2
-            [xAnalogLED_Driver\n(White)] as Driver4
-            Driver4 -d-> pwm_pin4  : "regVal"
-             Renderer2 -d-> Driver4  : "brightness"
-        }
-        Led1 -[hidden]d-> Led2
 
-        hexRGB --> Renderer : "ctrlVal"
-        hexRGB  -> Renderer2 : "ctrlVal"
-        Blade -d-> hexRGB
-        
-   }
-
-@enduml
-```
+![Class diagram](http://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/wiki/RSX-Engineering/ProffieOSx/Core/analog_led_01.plantuml)
 
 
 
@@ -64,16 +31,8 @@ We'll call the relationship between brightness and register value a __Control Cu
 
 OSx supports multiple types of drivers, interchangeable through the common interface __xAnalogLED_DriverInterface__.
 
-```plantuml
-@startuml
-    skinparam linetype ortho
-    class xAnalogLED_DriverInterface
-    hide xAnalogLED_DriverInterface circle
-    xAnalogLED_DriverInterface <|-d- xAnalogLED_Driver_Direct
-    xAnalogLED_DriverInterface <|-l- xAnalogLED_Driver_Legacy
-    xAnalogLED_DriverInterface <|-r- xAnalogLED_Driver_photoPWL 
-@enduml
-```
+![Class diagram](http://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/wiki/RSX-Engineering/ProffieOSx/Core/analog_led_02.plantuml)
+
 #### Direct Driver
 The direct driver implements a simple proportionality relation:
 
@@ -117,16 +76,8 @@ By characterizing directly the brightness vs. register value relationship, the p
 The color renderer is the software module that calculates the __Brightness__ [0, 65535] needed by each emitter in order to reproduce a color described by __R, G and B__ [0, 255]. Every Analog LED requires a color renderer, even monochromatic and bichromatic LEDs.
 
 OSx supports multiple types of renderers, interchangeable through the common interface __xColorRenderer_Interface__.
-```plantuml
-@startuml
-    skinparam linetype ortho
-    class xColorRenderer_Interface
-    hide xColorRenderer_Interface circle
-    xColorRenderer_Interface <|-d- xColorRenderer_Direct
-    xColorRenderer_Interface <|-l- xColorRenderer_HSLe
-    xColorRenderer_Interface <|-r- xColorRenderer_CRM 
-@enduml
-```
+
+![Class diagram](http://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/wiki/RSX-Engineering/ProffieOSx/Core/analog_led_03.plantuml)
 
 #### Direct Renderer
 This is a 1, 2 or 3-channel renderer that simply scales each input color to a proportional brightness:
@@ -216,48 +167,8 @@ The pin assignments are not included in the LED definition, as those are install
 
 Analog LEDs are normally specified in a structure stored in a COD file, which references by ID the data required by drivers and color renderers. 
 
-```plantuml
-@startuml
-skinparam linetype ortho
+![Class diagram](http://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/wiki/RSX-Engineering/ProffieOSx/Core/analog_led_04.plantuml)
 
-package "AnalogLED" {
-    rectangle xAnalogLED_Channel {
-        [xAnalogLED_Driver] 
-        [xColorRenderer] 
-        database Legacy_LEDspecs #AliceBlue
-        database pPWL_PhotoData #AliceBlue
-        database "TransferFunction\n<uint8>" as TransferFunction #White
-        database HSL_Enhancer #AliceBlue
-        database "TransferFunction\n<uint16>" as TransferFunctionPWL #White
-        database "Color Rendering Matrix" as CRM #AliceBlue
-    }
-        
-    database AnalogLEDChannel #AliceBlue
-    database "AnalogLEDChannel" as Channel2 #AliceBlue
-
-
-    Legacy_LEDspecs -u-> xAnalogLED_Driver
-    pPWL_PhotoData --> xAnalogLED_Driver
-
-    HSL_Enhancer --> xColorRenderer
-    TransferFunction ..> HSL_Enhancer
-    TransferFunctionPWL ..> CRM
-
-    CRM --> xColorRenderer
-    AnalogLEDChannel -d-> xAnalogLED_Channel
-
-    rectangle "xAnalogLED_Channel \n\n\n\n\n\n\n..." as ch2 #White
-    Channel2 -d-> ch2
-    }
-
-
-
-folder "install.cod" as install #TECHNOLOGY
-folder "ledlib.cod" as ledlib #TECHNOLOGY
-install -u-> AnalogLED 
-ledlib .u.> AnalogLED 
-@enduml
-```
 The COD entry defining an analog LED is defined by an XML entry buit on the template below. For details about COD files, see [COD-and-XML](COD_and_XML) .
 
 ```xml
