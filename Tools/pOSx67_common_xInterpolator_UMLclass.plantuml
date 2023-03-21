@@ -1,0 +1,141 @@
+' UML reference: https://www.tutorialspoint.com/uml/index.htm
+' PlantUML reference: https://plantuml.com/
+' todotree with ' as commennt: go to Settings -> regex, add ' with | separator: ('|//|#|<!--|;|/\*|^|^[ \t]*(-|\d+.))\s*($TAGS)
+' todotree outline: add "class", "object", ... in Settings -> General: Tags
+
+@startuml 
+title Interpolators
+skinparam TitleFontSize 30
+skinparam linetype ortho
+' footer "Proffie OSx 6.7"
+
+hide <<struct>> circle
+hide struct methods
+hide <<global>> circle
+hide <<uses>> methods
+hide <<uses>> circle
+hide enum methods
+allow_mixing
+skinparam dpi 120
+  
+
+' xInterpolator
+class xInterpolator <REFT:class, WORKT:class> {
+    #refSize : uint16 <color:Gray> //  Number of reference values - not necessary the number of reference points
+    #refData : REFT* <color:Gray> // Pointer to reference data points
+    #precalcData : WORKT* <color:Gray> // Pointer to extra RAM to keep pre-calculated data - for speedup!
+    ' +config : void* <color:Gray> // Pointer to whatever configuration data an implementation might need
+    +state : interpolatorState <color:Gray> //  Current state
+    '---
+    +FindRef(filename:char*, ID:uint16) : uint32 <color:Gray> // Find reference data in a file and get size in bytes
+    #GetRef(filename:char*, ID:uint16, data:REFT*, dataBytes:uint32) : uint16 <color:Gray> // Read reference data from a file 
+    #{abstract}CheckRef(data:REFT*, size:uint16) : bool <color:Gray> // Check if reference values are plausible
+    +Init(data:REFT*, size:uint8*) <color:Gray> // Initialize from internal memory - includes reset
+    +Init(filename:char*, ID:uint16, ram:REFT*, ramSize:uint16) <color:Gray> // Initialize from external memory  - includes reset
+    +Free() <color:Gray> // Un-initialize
+    +{abstract}Start() <color:Gray> // Get running!
+    +{abstract}SpeedUp(ram:WORKT*, ramSize:uint32) : bool <color:Gray> // Pre-calculate and store whatever possible
+    +{abstract}Reset() <color:Gray> // Initialize internal data and get ready
+    +{abstract}Get(x:WORKT = 0) : WORKT <color:Gray> { return 0; } // Run the interpolator on input x
+}
+
+
+note left of xInterpolator #AliceBlue
+    <b><u>USAGE:
+    * Init()
+    * Start()
+    * SpeedUp() <color:Gray>[OPTIONAL]
+    * Get()
+    ...
+    * Reset()
+    * Start()
+    * Get() 
+    ...
+    * Free()
+    * Init()
+    ...
+end note
+
+enum InterpolatorState {
+    interpolator_not_initialized
+    interpolator_ready
+    interpolator_running
+    interpolator_error
+}
+xInterpolator *- InterpolatorState
+
+' Real-time sequence
+class RTS <refTYPE : class, wTYPE : class> {
+    <color:DodgerBlue>Real-Time Sequence [1D, linear, recursive]
+    <color:Red> 2do ()
+    ' +runs : uint16 <color:Gray> // number of sequence runs; 0xFFFF = run continuously
+    ' +duration : uint32 <color:Gray> // duration of one sequence run, in get{} calls
+    ' -scale : wTYPE <color:Gray> // scale factor for inner values: scaled = unscaled * [ 1 + scale255 ] / 256,
+    ' -k : int16 <color:Gray> // index of current sample in sequence. US_READYTOSTART => sequence ready to start
+	' -nextPoint : uint8 <color:Gray> // index of the next definition point. 0 ==> sequence not running
+	' -nextTime : uint16 <color:Gray> // sample index of when the current segment will end
+	' -prevTime : uint16 <color:Gray> // sample index of when the current segment started
+	' -val256 : uint16_t <color:Gray>// 256 * current value - keep it scaled for faster integer operations, return upper byte only)
+	' -slope128 : int16 <color:Gray> // 128 * slope of the current segment - might be negative !!!
+    ' ' ---
+}
+xInterpolator <|-- RTS
+note bottom of RTS
+  **refData : REFT**                                                           <color:DodgerBlue>N = refSize/2
+  | 0 | 1 |    ...    | refSize/2-1 | refSize/2 | refSize/2+1 |    ...    | refSize-1 |
+  | T[0] | T[1] |    ...    | T[N-1] | Y[0] | Y[1] |    ...    | Y[N-1] |
+end note
+
+
+
+' Look-up table
+class LUT <REFT:class, WORKT:class> {
+    <color:DodgerBlue>Look-Up Table [1D, linear, scalable X grid]
+    -xMin : WORKT  <color:Gray> // Range on X axis
+    -xMax : WORKT   
+    -xStep : WORKT  <color:Gray> // Scale factor on X axis. x = xMin + index * xStep   
+    '---
+    +LUT() <color:Gray> // Constructor with default range
+    +LUT(xMin_:WORKT, xMax_:WORKT) <color:Gray> // Constructor with specified range
+    +<Color:DarkRed>CheckRef(data:REFT*, size:uint16) : bool
+    +<Color:DarkRed>SpeedUp(ram:WORKT*, ramSize:uint32) : bool
+    +<Color:DarkGreen>SpeedUp <uint16, uint16> (ram:uint8*, ramSize:uint32) : bool <color:Gray> // Specialization
+    +<Color:DarkRed>Start() 
+    +<Color:DarkGreen>Start(xMin_:WORKT, xMax_:WORKT) <color:Gray> // Start interpolator with updated range:
+    +<Color:DarkRed>Get(x:WORKT = 0) : WORKT  
+    +<Color:DarkGreen>Get <uint16, uint16> (x:uint16 = 0) : uint16  <color:Gray> // Specialization
+
+}
+xInterpolator <|-- LUT
+note bottom of LUT 
+  **refData:REFT**                   <color:DodgerBlue>N = refSize
+  | 0 | 1 |    ...    | k |    ...    | refSize-1 |
+  | Y[0] | Y[1] |    ...    | Y[k]|    ...    | Y[N-1] |
+end note
+
+
+' Transfer function
+class TF <REFT:class, WORKT:class> {
+    <color:DodgerBlue>Transfer Function [1D, linear]
+    -N : WORKT  <color:Gray> // Number of reference points = refSize / 2
+    -FindK(x:WORKT) : uint8 <color:Gray> // Find index of the leftmost reference X
+    +<Color:DarkRed>CheckRef(data:REFT*, size:uint16) : bool
+    +<Color:DarkRed>SpeedUp(ram:WORKT*, ramSize:uint32) : bool
+    +<Color:DarkGreen>SpeedUp <uint8, int16> (ram:uint8*, ramSize:uint32) : bool <color:Gray> // Specialization
+    +<Color:DarkRed>Start() 
+    +<Color:DarkRed>Get(x:WORKT = 0) : WORKT 
+    +<Color:DarkGreen>Get <uint8, int16> (x:int16 = 0) : int16  <color:Gray> // Specialization
+    
+    
+}
+xInterpolator <|-- TF
+note bottom of TF
+  **refData : REFT**                                                           <color:DodgerBlue>N = refSize/2
+  | 0 | 1 |    ...    | refSize/2-1 | refSize/2 | refSize/2+1 |    ...    | refSize-1 |
+  | X[0] | X[1] |    ...    | X[N-1] | Y[0] | Y[1] |    ...    | Y[N-1] |
+end note
+
+
+xInterpolator ..> xCodReader : <<uses>>
+
+@enduml

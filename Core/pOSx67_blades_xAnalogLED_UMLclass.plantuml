@@ -1,0 +1,182 @@
+' UML reference: https://www.tutorialspoint.com/uml/index.htm
+' PlantUML reference: https://plantuml.com/
+' todotree with ' as commennt: go to Settings -> regex, add ' with | separator: ('|//|#|<!--|;|/\*|^|^[ \t]*(-|\d+.))\s*($TAGS)
+' todotree outline: add "class", "object", ... in Settings -> General: Tags
+
+@startuml 
+title Analog LED
+skinparam TitleFontSize 30
+skinparam linetype ortho
+' footer "Proffie OSx 6.7"
+
+hide <<struct>> circle
+' hide struct methods
+hide <<global>> circle
+hide <<uses>> methods
+hide <<uses>> circle
+hide enum methods
+allow_mixing
+skinparam dpi 120
+  
+' xAnalogLED_DriverBase
+abstract class xAnalogLED_DriverInterface{
+    #brightness : uint16  <color:Gray> //  Latest brightness
+    ' +regVal : uint16 <color:Gray> // Current register value
+    +Init(data:void*) : bool <color:Gray> // Initialize from internal memory
+    +Init(filename:char*, ID:uint16) : bool  <color:Gray> // Initialize from external memory
+    +{abstract}Get_regVal(bright:uint16) : uint16 <color:Gray> // Calculates register value (0-32767) based on brightness (0-65535)
+    <color:White>()                                                                                                                                                                                                                                             .
+}
+
+class xAnalogLED_Driver_Direct {
+    -scale:float \n  <color:Gray> // Control value = scale * brightness
+    +<Color:DarkRed>Init(data:void*) : bool 
+    +<Color:DarkRed>Get_regVal(bright:uint16) : uint16 
+}
+
+class xAnalogLED_Driver_Legacy {
+    -ledSpecs : LegacyLED <color:Gray> // Legacy LED channel specifications
+    +<Color:DarkRed>Init(data:void*) : bool 
+    +<Color:DarkRed>Init(filename:char*, ID:uint16) : bool 
+    +<Color:DarkRed>Get_regVal(bright:uint16) : uint16     
+}
+
+struct LegacyLED {
+    +a : float <color:Gray> // a = MaxAmps * [ ledRes + R ]
+    +b : float <color:Gray> // b = ledRes * MaxAmps - MaxVolts
+    +Red : uint8
+    +Green : uint8
+    +Blue : uint8
+    +GetLegacyLEDSpecs <LED:class> (dest:LegacyLED*) \n<color:Gray> // Get LED specs from a leds.h - type structure \n <color:Gray> // This is an independent function, not a struct member.
+}
+xAnalogLED_Driver_Legacy o-- LegacyLED
+
+ 
+class xAnalogLED_Driver_pPWL {
+    -refVoltage : uint16 <color:Gray> // Voltage at which the refs were last calculated
+    -NR : uint8 <color:Gray> // Number of references
+    -NVP : uint8 <color:Gray> // Number of voltage points
+    -refData : vector<uint16> <color:Gray> // References data.
+    -lutRef : vector<LUT<uint16, uint16>> <color:Gray> // Lookup tables to calculate refs
+    -ctrlData : vector<uint16> <color:Gray> // Control data
+    -lutCtrl : LUT<uint16, uint16> <color:Gray> // Control lookup table
+    ' +<Color:DarkRed>Init(data:void*) : bool 
+    +<Color:DarkRed>Init(filename:char*, ID:uint16) : bool 
+    +UpdateReferences(uint16 iVoltage) : bool 
+    +<Color:DarkRed>Get_regVal(bright:uint16) : uint16     
+}
+
+class LUT <uint16, uint16>
+
+
+xAnalogLED_DriverInterface <|-- xAnalogLED_Driver_Direct
+xAnalogLED_DriverInterface <|-- xAnalogLED_Driver_Legacy
+xAnalogLED_DriverInterface <|-- xAnalogLED_Driver_pPWL
+xAnalogLED_Driver_pPWL "NR+1" *-d-  LUT
+
+
+abstract class xColorRenderer_Interface {
+    #nCh : uint8 <color:Gray> // Number of channels
+    #ctrlVal : uint32 <color:Gray> // Latest control value [ 0x00RRGGBB aka hexRGB ]
+    #brightness : vector<uint16> <color:Gray> // Current brightness for each channel
+    +Init(nCh_:uint8, data:void*) : bool <color:Gray> // Initialize from internal memory
+    +Init(filename:char*, ID:uint16) : bool  <color:Gray> // Initialize from external memory
+    +{abstract}UpdateBrightness(ctrlval:uint32) : bool <color:Gray> // Calculates brightness (0-65535) based on control value (hexRGB) 
+    #IntegerScaleFromFloatGain(data:void*) : uint16
+    <color:White>()                                                                                                                                                                                                                                                     .
+}
+
+
+class xColorRenderer_Direct {
+    -scale : uint16 <color:Gray> // 257 scales 255 to 65535
+    +<Color:DarkRed>Init(nCh_:uint8, data:void*) : bool 
+    +<Color:DarkRed>UpdateBrightness(ctrlval:uint32) : bool
+}
+xColorRenderer_Interface <|-- xColorRenderer_Direct
+
+class xColorRenderer_HSLe {
+    -scale : uint16 <color:Gray> // 257 scales 255 to 65535
+    -type : char <color:Gray> // 'h', 's' or 'l'
+    -tR, tG, tB : uint16 <color:Gray> // target color for 'h'
+    -enhancer : TF<uint8, uint16>* <color:Gray> // transfer function
+    -enhRef : vector<uint8> <color:Gray> // references for TF
+    -{static}Cmin, Cmax : uint16 <color:Gray> // reusable by next enhancer
+    -{static}last_ctrlVal : uint32 <color:Gray> // for Cmin and Cmax
+    +~xColorRenderer_HSLe() <color:Gray> // garbage collector
+    +<Color:DarkRed>Init(nCh_:uint8, data:void*) : bool 
+    +Set_nEm(nEm_:uint16_6)
+    +<Color:DarkRed>Init(filename:char*, ID:uint16) : bool 
+    +<Color:DarkRed>UpdateBrightness(ctrlval:uint32) : bool
+}
+xColorRenderer_Interface <|-- xColorRenderer_HSLe
+
+class TF<uint8, uint16> 
+xColorRenderer_HSLe "1" *-- TF
+
+
+
+
+class xColorRenderer_CRM {
+    -crm : vector<float> \n             <color:Gray> // Color Rendering Matrix
+    -gammaTF[3] : TF<uint16, uint16>* <color:Gray> // pointers to gamma tranfer functions 
+    -gammaRef : vector<uint8_t> <color:Gray> // reference points for gamma transfer function
+    +<Color:DarkRed>Init(filename:char*, ID:uint16) : bool 
+    +ApplyGamma(filename:char*, IDs:uint16*) : bool \n                              <color:Gray> // Assign transfer functions for gamma correction
+    +<Color:DarkRed>UpdateBrightness(ctrlval:uint32) : bool
+}
+xColorRenderer_Interface <|-- xColorRenderer_CRM
+
+
+
+enum RendererType {
+    render_direct
+    render_hsl
+    render_full
+}
+
+
+class xAnalogLED  {
+    -nEm : uint8 <color:Gray> // Number of emitters
+    -pins : uint8[3] <color:Gray> // PWM pins
+    -drivers : xAnalogLED_DriverInterface*[3] <color:Gray> // drivers
+    -renderer : xColorRenderer_Interface* <color:Gray> // color renderer
+    ' +AnalogLED_Channel()  <color:Gray> // Empty creation
+    +~AnalogLED_Channel()  <color:Gray> // Garbage collector
+    +AssignDriver(pin:uint8, type:DriverType, data:void*) : bool <color:Gray> // Creates and initializes a driver from internal memory
+    +AssignDriver(pin:uint8, filename:char*, ID:uint16) : bool <color:Gray> // Creates and initializes a driver from external memory
+    <color:Gray> //                 Emitters are numbered in the order of assignment, so the order of AssignDriver() calls is relevant !!!
+    +AssignRenderer(type:RendererType, data:void*) : bool <color:Gray> // Creates and initializes a color renderer from internal memory
+    +AssignRenderer(filename:char*, ID:uint16) : bool <color:Gray> // Creates and initializes a color renderer from external memory
+    +Install(filename:char*, ID:uint16, pin1, pin2, pin3:uint8) : bool <color:Gray> // Assigns drivers and renderers from file. 
+    +Activate() <color:Gray> // Activate PWM on all pins
+    +Deactivate() <color:Gray> // Deactivate PWM on all pins
+    +Set(hexRGB:uint32) <color:Gray> // Set color on all emitters
+    +<Color:DarkRed>Parse(cmd:char*, arg:char*) : bool
+    +<Color:DarkRed>Help()
+}
+CommandParser <|-- xAnalogLED
+Looper <|-- xAnalogLED
+xAnalogLED "1..3" o-- xAnalogLED_DriverInterface
+xAnalogLED "1" o-- xColorRenderer_Interface
+
+
+
+xAnalogLED +-l RendererType
+xAnalogLED +- DriverType
+
+
+enum DriverType {
+    driver_direct
+    driver_legacy
+    driver_pPWL
+}
+
+
+
+
+
+
+
+
+
+@enduml

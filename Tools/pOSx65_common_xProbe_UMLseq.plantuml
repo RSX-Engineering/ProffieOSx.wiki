@@ -1,0 +1,123 @@
+@startuml 
+title common.xProbe
+skinparam TitleFontSize 30
+' footer "ProffieOSx v6.5"
+
+== Probing ==
+boundary  "Probed Task" as task order 10
+participant ":xProbe" as Probe order 30
+control "CommandParser::\nDoParse()" as Parser order 30
+participant "commands\n:Commands" as Commands order 40
+participant ":Looper" as Looper order 50
+participant ":LoopCounter" as LoopCounter order 55
+participant ":SaberBase" as SaberBase order 60 
+
+group repeat [ALL CPU PROBES]
+    ?o-> task : run task
+    activate task
+        create participant ":ScopedCycleCounter" as cc order 15
+        task -> cc : Create(dest)
+        activate cc
+            rnote over cc #White
+                Store CCYCNT 
+            end note          
+            cc -\\ Probe : Store micros()
+            
+            group opt [xCCProbe  initialized]
+                rnote over cc #White
+                    Calculate call period
+                end note  
+                cc <-> Probe : Add()
+                rnote over cc #White
+                    Calculate cpu usage
+                end note  
+                cc <-> Probe : Add()
+            end
+
+            
+        task <- cc
+        deactivate cc
+        ...
+        task -> cc : Destroy
+        activate cc
+            rnote over cc #White
+                Calculate duration
+            end note  
+            cc <-> Probe : Add()
+            rnote over cc #White
+                Restore CCYCNT
+            end note            
+        task <- cc
+        destroy cc
+    deactivate task
+
+
+end
+
+
+...
+...
+
+== Reporting ==
+?o-> Parser : DoParse()
+activate Parser
+Parser -> Commands : Parse()
+activate Commands
+    group opt [<back:LightGreen>command=="top"]
+        group loop [ALL GLOBAL PROBES]
+            rnote over Commands #White
+                Print at STDOUT
+                task name
+            end note
+            Commands -> Probe : Print()
+                rnote over Probe #White
+                    Print report 
+                    at STDOUT
+                end note
+            Commands <- Probe 
+        end
+
+        Commands -> Looper : DoProbe()
+        activate Looper
+            group loop [ALL LOOPER PROBES]
+                rnote over Looper #White
+                    Print looper name
+                    at STDOUT
+                end note
+                Looper <-> Probe : Print()
+            end
+        Commands <- Looper
+        deactivate Looper
+
+        Commands -> SaberBase : SB_Top()
+        activate SaberBase
+            group loop [ALL SABERBASES]
+                rnote over SaberBase #White
+                    Print measurement
+                    label at STDOUT
+                end note
+
+                SaberBase -> LoopCounter : Print()
+                activate LoopCounter
+                    LoopCounter <-> Probe : Print()
+                    LoopCounter <-> Probe : Reset()
+                SaberBase <- LoopCounter :
+                deactivate LoopCounter
+
+            end
+        Commands <- SaberBase
+        deactivate SaberBase
+
+        rnote over Commands #White
+            Reset remaining probes
+        end note
+    end
+
+
+Parser <- Commands
+deactivate Commands
+deactivate Parser
+
+
+
+@enduml

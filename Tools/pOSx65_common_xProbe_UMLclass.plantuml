@@ -1,0 +1,97 @@
+@startuml 
+title common.xProbe
+skinparam TitleFontSize 30
+skinparam linetype ortho
+'skinparam linetype polyline
+skinparam DefaultTextAlignment left
+skinparam dpi 120
+
+
+' footer "ProffieOSx v6.5"
+
+hide <<struct>> circle
+hide <<struct>> methods
+hide <<global>> circle
+hide <<global>> methods
+hide <<extern>> methods
+hide <<extern>> circle
+hide enum methods
+allow_mixing
+
+
+' Range statistics on a stream of numbers
+class xRange <T:class, EMA_ORDER:uint8> {   
+    #val : T  <color:Gray> // current value
+    #min : T  <color:Gray> // minimum since reset
+    #max : T  <color:Gray> // maximum since reset  
+    #avg : T  <color:Gray> // moving average since reset
+    '---
+    +xRange() <color:Gray> // reset 
+    +Reset() <color:Gray> // reset stream
+    +Add (value:T) <color:Gray> // process new value
+}
+
+
+
+
+' Cycle counter probe
+class "xProbe" as xCCProbe {
+    +micros : uint32<color:Gray>// microsecond counter at last call
+    +period : xRange<> <color:Gray>// microseconds between successive calls
+    +duration : xRange<> <color:Gray>// duration of execution, in machine cycles
+    +cpu100 : xRange<> <color:Gray>// 100 * cpu usage [%]
+    -_print_bar(barsize, char1, char0, val, maxval) 
+    +xProbe() <color:Gray> 
+    +Reset() <color:Gray> // reset all ranges
+    +Print(whattoprint:DoWhatToProbe) <color:Gray>// prints a report at STDOUT
+}
+xCCProbe  *---> "3" xRange : <<binds>> \nT=uint32 \nEMA_ORDER=7
+
+enum DoWhatToProbe 
+{
+    print_frequency
+    print_duration
+    print_cpu_usage
+    reset_probe
+}
+xCCProbe ..> DoWhatToProbe : " " <<uses>>
+
+
+
+' Cycle Counter
+class ScopedCycleCounter {   
+    +cycles_ : uint32 <color:Gray>// cycle counter at creation
+    -dest_: xProbe& <color:Gray>// results are stored here
+    +ScopedCycleCounter(xProbe& dest) <color:Gray>// update cycles_ and micros
+    +~ScopedCycleCounter() <color:Gray>// restore CCYCNT
+}
+ScopedCycleCounter o-- xCCProbe
+
+' Cycle counter users
+class "CPU PROBES" as counters <<extern>> #GhostWhite {
+    audio_dma_interrupt_cycles  : xProbe
+    pixel_dma_interrupt_cycles : xProbe
+    motion_interrupt_cycles : xProbe
+    wav_interrupt_cycles : xProbe
+    ....
+    Looper::cpu_probe_ : xProbe
+    ....
+    PropBase::accel_loop_counter_ : LoopCounter
+    WS2811_Blade::loop_counter_ : LoopCounter
+    SSD1306::loop_counter_ : LoopCounter
+    FASTLED_Blade::loop_counter_ : LoopCounter
+}
+counters <.. ScopedCycleCounter : "dest_"
+counters *-- xCCProbe 
+
+class LoopCounter {
+    -cpu_probe_ : xProbe
+    +Reset() <color:Gray>// Delegates to xProbe
+    +Update() <color:Gray>// Delegates to xProbe
+    +Print(whattoprint:DoWhatToProbe) <color:Gray>\n            <color:Gray>// Delegates to xProbe
+    +Print() <color:Gray>// Print frequency and reset
+}
+xCCProbe .r. LoopCounter
+
+
+ @enduml

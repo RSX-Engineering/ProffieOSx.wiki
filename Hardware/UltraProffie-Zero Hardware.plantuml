@@ -1,0 +1,165 @@
+@startuml 
+skinparam {
+    TitleFontSize 30
+    DefaultTextAlignment center
+    ArrowFontSize 12
+    ArrowFontColor DimGrey
+    linetype polyline
+    linetype ortho
+    nodesep 120
+    ranksep 100 
+    dpi 120
+}
+title UltraProffie Zero
+
+' Make it a deployment diagram, to have the appropriate symbols (default = class)
+actor me
+hide @unlinked
+
+' CPU
+node CPU [
+
+
+
+
+
+<b>                                                                                                PROCESSOR                                                                                                 
+STM32L431
+ARM Coretex-M4 @ 80MHz
+256k Flash, 64k RAM
+
+
+
+]
+
+
+' SENSOR
+rectangle SENSOR [
+
+
+<b>SENSOR
+Acc & Gyro
+
+
+]
+CPU <-[bold]r-> SENSOR :  \t\t\t\t "<b>I2C1 \n [SDA = PB9] \n [SCL = PB6]"
+SENSOR #-l-> CPU: INT \n [PC13]
+
+
+' AUDIO
+rectangle AUDIO [
+
+
+<b>AUDIO AMPLIFIER
+3W
+
+]
+CPU #--> AUDIO : DAC1_OUT \n [PA4]
+CPU #--> AUDIO : AMP_EN \n [PB4]
+
+rectangle BOOST [
+
+<b>BOOSTER
+5V / 1A
+
+]
+BOOST -r-> AUDIO : 5V
+CPU #--> BOOST : BOOST_EN \n [PA15] 
+
+rectangle SPK [
+
+3W BASS
+SPEAKER
+]
+AUDIO -d-> SPK
+
+
+
+' MEMORY
+rectangle MEM [
+
+
+<b> Serial Flash
+128 Mbit
+
+
+]
+
+CPU <-[bold]left-> MEM : <b>QUADSPI \n [IO0 = PB1] \n [IO1 = PB0] \n [IO2 = PA7] \n [IO3 = PA6] \n [CK = PA3] \n [CS] = PA2
+
+
+
+
+' PIXELS
+collections PIX [
+
+<b>Pixel LEDs
+
+]
+CPU #-[bold]d-> PIX : <b>TIM15 \n [CH2 = PB15] 
+
+rectangle SW [
+    <b>High-Side
+    <b>Switch
+]
+CPU #--> SW : VOUT_EN \n [PB2] 
+SW -> PIX : swBAT+
+
+
+' LEDs
+collections LED [
+
+<b>Analog LEDs
+
+]
+CPU #-[bold]d-> LED :  "<b>TIM3 \n [CH1 = PA5] \n [CH2 = PB3]"
+
+
+' EXPOSED INTERFACES
+node "Extension Connector" as EXT {
+interface "BTN2           " as BTN2
+CPU <-up-  BTN2 : "\n\nPA12"
+
+entity SWD
+CPU <-[bold]up-> "SWDIO \n SWDCLK \n nRST" SWD
+
+entity I2C
+CPU <-[bold]up-> "<b>I2C1 \n [SDA = PB9] \n [SCL = PB6]" I2C 
+
+entity UART
+CPU <-[bold]up-> "<b>USART1  \n[RX = PA10]   \n[TX = PA9] . " UART 
+
+interface "            BOOT" as BOOT
+CPU <-up- BOOT : "\n\nBOOT0"
+
+}
+
+rectangle CHARG [
+
+        <b>    USB
+        <b>Battery 
+        <b>Charger
+
+]
+
+CHARG <-  EXT : 5Vin
+CHARG <-[bold]r-> "[CHARGE_EN = PB5]\r[CUR_LIMIT = PA8]\r[nCHARGE = PB7]" CPU
+
+
+node "Main Connector                    " as MAIN {
+
+entity "Pixel Blade" as DATs
+PIX -d-> DATs : DAT1 
+
+entity "Analog Blades" as LEDs
+LED "LED1 \nLED2" -d-> LEDs 
+
+entity BTN
+
+}
+
+CPU --> BTN : "BTN1\n[PA11] "
+
+
+
+@enduml

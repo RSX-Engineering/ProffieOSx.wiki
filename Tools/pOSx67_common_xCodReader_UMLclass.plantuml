@@ -1,0 +1,153 @@
+' UML reference: https://www.tutorialspoint.com/uml/index.htm
+' PlantUML reference: https://plantuml.com/
+' todotree with ' as commennt: go to Settings -> regex, add ' with | separator: ('|//|#|<!--|;|/\*|^|^[ \t]*(-|\d+.))\s*($TAGS)
+' todotree outline: add "class", "object", ... in Settings -> General: Tags
+
+@startuml 
+title xCodReader
+skinparam TitleFontSize 30
+skinparam linetype ortho
+footer "Proffie OSx 6.7"
+
+hide <<struct>> methods
+hide <<global>> circle
+hide <<uses>> methods
+hide <<uses>> circle
+hide enum methods
+allow_mixing
+skinparam dpi 120
+  
+
+class "CodEntry                                                         " as CodEntry <<(U,#FF7700)union>> {
+    table : Table       
+    structure : Struct    
+    bin : Bin
+}
+
+hide CodEntry methods
+
+class Table <<(S,LightGray)struct>> {
+    ID : uint16
+    Handler : uint16
+    Rows : uint16
+    Columns : uint16
+    DataType : uint8    
+}
+class Struct <<(S,LightGray)struct>> {
+    ID : uint16
+    Handler : uint16
+    Size : uint16 <color:Gray>//  in bytes
+    
+}
+
+class Bin <<(S,LightGray)struct>> {
+    ID : uint16
+    Handler : uint16
+    Size : uint32 <color:Gray>//  in bytes
+    CRC32 : uint32 <color:Gray>//  STM polynomial
+}
+
+CodEntry +-- Table
+CodEntry +-- Struct
+CodEntry +-- Bin
+
+xCodReader *-- CodEntry
+
+class xCodReader {
+    +codProperties : CodEntry
+    +entryType: uint8
+    +codInterpreter: *xCodInterpreter
+    +headerNrEntries : uint8
+    +file : File
+    -headerName : char*
+    -openMode : uint8
+    +xCodReader()
+    +~xCodReader()
+    +Open(filename:char*, openfor:uint8) : bool
+    +GetEntry(nrCrt:uint8) : int8
+    +FindEntry(ID:uint16) : int8 <color:Gray> // Updates datProperties; returns: -1=error, 0=not_found, 1=table, 2=struct 
+    +ReadEntry(ID:uint16, dest:void*, destBytes:uint32) : uint32 <color:Gray> // Updates codProperties; returns number of bytes copied to 'dest'
+    +CheckAndReadEntryThenClose(ID:uint16, handler:uint16, dest:void*, destBytes:uint32) : bool
+    +OverwriteEntry(ID:uint16, buffer:void*, nrBytes:uint32, searchBy:uint8) : int32
+    +Close()
+    +PrintEntries(IDmin:uint16, IDmax:uint16) 
+    -ReadHeader() : bool
+}
+
+class xCodInterpreter 
+{
+    #pfile: *File
+    #codProperties: *CodEntry
+    #entryType: *uint8
+    +currentCodOffset: uint32
+    +entryDataSize: uint32   
+    +xCodInterpreter()
+    +xCodInterpreter(pfile: *File, codProperties: *CodEntry, entryTpe: *uint8)
+    +<Color:Green>{abstract}ReadProp(id: uint16, searchBy:uint8): bool
+    +<Color:Green>{abstract}SearchProp(id: uint16, dataOffset: *uint32, searchBy:uint8): bool
+    +<Color:Green>{abstract}BinCrc(fileOffset:uint32, size:uint32): uint32 
+    +GetFileCrC(crcRead: *uint32): uint32
+    +UpdateFileCrC(crcRead: *uint32): uint32
+    +ReadData8(id: uint16, destBuffer: *uint8, size: uint32): bool 
+    -FileCrC(crcRead:uint32) : uint32
+}
+
+
+class xCodInterpreter_V1
+{
+    -{static}V1_START_OFFSET : const uint8
+    -{static}V1_STRUCT_PROP_SIZE: const uint8
+    -{static}V1_ENTYPE_TABLE: const uint8
+    -{static}V1_ENTYPE_STRUCT: const uint8
+    -{static}V1_START_OFFSET: const uint8
+    ........
+    +xCodInterpreter_V1(pfile: *File, codProperties: *CodEntry, entryTpe: *uint8)
+    +<Color:DarkRed>SearchProp(id: uint16, dataOffset: *uint32): bool
+    +<Color:DarkRed>ReadProp(id: uint16): bool
+}
+
+class xCodInterpreter_V2
+{
+    -{static}V2_START_OFFSET : const uint8
+    -{static}V2_TABLE_PROP_SIZE : const uint8
+    -{static}V2_STRUCT_PROP_SIZE : const uint8
+    -{static}V2_ENTYPE_TABLE : const uint8
+    -{static}V2_ENTYPE_STRUCT : const uint8
+    -{static}V2_DATATYPE_SIZE : const uint8
+    ........
+    +xCodInterpreter_V2(pfile: *File, codProperties: *CodEntry, entryTpe: *uint8)
+    +<Color:DarkRed>SearchProp(id: uint16, dataOffset: *uint32): bool
+    +<Color:DarkRed>ReadProp(id: uint16): bool
+    -GetTypeFromString(source: *char): uint8
+    -GetSizeOfType(dataType: uint8): int8
+    -GetEntryType(uint8: entryType): uint8
+}
+
+
+
+class xCodInterpreter_V3
+{
+    -{static}V3_ENTYPE_BIN : const uint8
+    -{static}V3_BIN_PROP_SIZE: const uint8
+    ........
+    +xCodInterpreter_V3(pfile: *File, codProperties: *CodEntry, entryTpe: *uint8)
+    +<Color:DarkRed>SearchProp(id: uint16, dataOffset: *uint32): bool
+    +<Color:DarkRed>ReadProp(id: uint16): bool
+    +<Color:DarkRed>BinCrc(fileOffset:uint32, size:uint32): uint32 
+}
+
+rectangle Users as "xInterpolator
+xAnalogLED_Driver_Legacy
+xAnalogLED_Driver_oPWL
+xAnalogLED_Channel
+xAnalogLED
+xInstall
+xProfile"
+Users -u-> xCodReader : <<uses>>
+xCodReader o-- xCodInterpreter
+xCodInterpreter <|-- xCodInterpreter_V1
+xCodInterpreter <|-- xCodInterpreter_V2
+xCodInterpreter_V2 <|-- xCodInterpreter_V3
+
+
+@enduml

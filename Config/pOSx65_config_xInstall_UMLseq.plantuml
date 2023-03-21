@@ -1,0 +1,92 @@
+@startuml 
+title xInstall
+skinparam TitleFontSize 30
+' footer "ProffieOSx v6.5"
+
+boundary "xInstall" as xInstall order 10
+participant xAnalogLED_Channel order 40
+
+?o-> xInstall : xInstall(filename)
+activate xInstall
+    create "reader:\nxCodReader" as reader order 20
+    xInstall -> reader 
+    activate reader
+        xInstall -> reader : Open(f)
+        xInstall -> reader : FindEntry()
+        xInstall -> reader : ReadEntry()
+        xInstall -> reader : Close()
+    destroy reader
+    group repeat [1 ... nBlades]
+        xInstall -> xInstall : InstallBlade()
+        activate xInstall
+            xInstall -> reader : Open()
+            activate reader
+            xInstall -> reader : FindEntry()
+            xInstall -> reader : ReadEntry()
+            xInstall -> reader : Close()
+            deactivate reader
+            group <back:LightGreen> alt bladeType = 'a'
+                create  "SimpleBlade" as SimpleBlade order 30
+                xInstall -> SimpleBlade : new
+                group repeat [1 ... nLEDs]
+                    xInstall -> reader : Open(f)
+                    activate reader
+                    xInstall -> reader : FindEntry()
+                    xInstall -> reader : ReadEntry()
+                    xInstall -> reader : Close()
+                    deactivate reader
+                    create xAnalogLED order 50
+                    xInstall -> xAnalogLED : new 
+                    group repeat [1 ... numChannels]
+                        xInstall -> xAnalogLED_Channel : ::get_ledChannelData()
+                        activate xAnalogLED_Channel
+                        xInstall <- xAnalogLED_Channel : channelData[ ]
+                        deactivate xAnalogLED_Channel
+                    end group
+                    group repeat [1 ... numChannels]
+                        create xAnalogLED_Channel
+                        xInstall -> xAnalogLED_Channel : new
+                        xInstall -> xAnalogLED_Channel : Install(channelData, nEm, pins)
+                        activate xAnalogLED_Channel
+                            group repeat [nPins]
+                                xAnalogLED_Channel -> xAnalogLED_Channel : AssignDriver
+                                activate xAnalogLED_Channel
+                                deactivate xAnalogLED_Channel                              
+                            end group
+                            xAnalogLED_Channel -> xAnalogLED_Channel : AssignRenderer
+                            activate xAnalogLED_Channel
+                            deactivate xAnalogLED_Channel 
+                            xAnalogLED_Channel -> xAnalogLED_Channel : ApplyGamma()
+                            activate xAnalogLED_Channel
+                            deactivate xAnalogLED_Channel 
+                        xInstall <- xAnalogLED_Channel : true / false
+                        deactivate xAnalogLED_Channel
+                    end group
+                    xInstall -> SimpleBlade : AssignLED()
+                    activate SimpleBlade
+                    xInstall <- SimpleBlade
+                    deactivate SimpleBlade
+
+                end group
+
+            else <back:LightGreen> bladeType = 'p'
+                xInstall -> reader : Open(f)
+                activate reader
+                xInstall -> reader : FindEntry()
+                xInstall -> reader : ReadEntry()
+                xInstall -> reader : Close()
+                deactivate reader
+                create WS2811PinBase order 60
+                xInstall -> WS2811PinBase : new (nPixels, pin, frequency, reset, t0h, t1h)
+                create WS2811_Blade order 70
+                xInstall -> WS2811_Blade : new 
+            end group
+        deactivate xInstall
+    end group
+deactivate xInstall
+
+
+
+
+
+@enduml
