@@ -15,7 +15,7 @@ A COD file can contain any number of __entries__ of the following types:
 COD entries are matched with the code using an __ID__ and a __Handler__. If you look at a COD file as a box full of letters and each letter is an entry, the handler is the recepient's address and the ID is the sender's name. The handler specifies which part of firmware is the entry addressed to, and the ID describes the data itself.
 
 
-![Class diagram](http://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/wiki/RSX-Engineering/ProffieOSx/Tools/cod_and_xml_01.plantuml)
+![Class diagram](http://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/wiki/RSX-Engineering/ProffieOSx/Core/cod_and_xml_01.plantuml)
 
 
 
