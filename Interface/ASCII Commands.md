@@ -8,9 +8,9 @@ ASCII Commands allow humans access to the inner workings of the operating system
 - USB / UART connection to a compatible board
 - A serial terminal software, such as Arduino's Serial Monitor
 
-* [Core Commands](#core-commands)
-* [Diagnose Commands](#diagnose-commands)
-* [Developer Commands](#developer-commands)
+[Core Commands](#core-commands)<br/>
+[Diagnose Commands](#diagnose-commands)<br/>
+[Developer Commands](#developer-commands)<br/>
 
 
 ---
