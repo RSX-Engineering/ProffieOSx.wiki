@@ -15,82 +15,9 @@ A COD file can contain any number of __entries__ of the following types:
 COD entries are matched with the code using an __ID__ and a __Handler__. If you look at a COD file as a box full of letters and each letter is an entry, the handler is the recepient's address and the ID is the sender's name. The handler specifies which part of firmware is the entry addressed to, and the ID describes the data itself.
 
 
-
-```plantuml
-@startuml
-    hide class circle
-    skinparam linetype ortho
-    package "file.XML" as XML {
-      rectangle entries {
-        
-      }
-      rectangle header {
-        
-      }
-    }
-    package "file.COD" as COD {
-      class bin {
-          ID : uint16
-          Handler : uint16
-          Size : uint32
-          CRC32 : uint32
-          ..
-          ...
-          binary data
-          ...
-      }      
-        class struct {
-          ID : uint16
-          Handler : uint16
-          Size : uint16
-          ..
-          ...
-          struct fields
-          ...
-      }
-      class table {
-          ID : uint16
-          Handler : uint16
-          Size[2] : uint16
-          Type : enum
-          ..
-          ...
-          table data
-          ...
-      }
-      table -[hidden]r-> struct
-      struct -[hidden]r-> bin
-      note left of table::type #AliceBlue
-        <u>supported types: 
-        double , float,
-        uint8, int8,
-        uint16, int16,
-        uint32, int32
-      end note
-    }
-    XML -[bold]d->  COD 
-    
-    
-    package RAM {
-      rectangle array {
-      }
-      rectangle structure {        
-      }
-      rectangle "byte array" as byteArray {        
-      }
-      array -[hidden]r-> structure
-      structure -[hidden]r-> byteArray
-      table .d.> array
-      struct .d.> structure
-      bin .d.> byteArray
+![Class diagram](http://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/wiki/RSX-Engineering/ProffieOSx/Tools/cod_and_xml_01.plantuml)
 
 
-
-    }
-    COD -[bold]d->  "codReader      " RAM 
-
-@enduml
-```
 
 The XML file is human-writable or it can be generated programatically by automation tools. It is only used as input for the COD file, and __only the COD file is used directly by the board__. XMLs compliant to the format detailed in the following paragraph can be converted into COD files using the XML2COD converter available at ultraproffie.com, under "Advanced".
 
