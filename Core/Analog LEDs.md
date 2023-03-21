@@ -164,7 +164,7 @@ $s = scale * \frac{256 * Cmax}{Cmax - Cmin}$
 
 
 
-$h=scale*\frac{R*targetR+G*targetG+B*targetB}{targetR+targetG+targetB}*\frac{Cmax-Cmin}{Cmax}$
+$$h=scale*\frac{R*targetR+G*targetG+B*targetB}{targetR+targetG+targetB}\*\frac{Cmax-Cmin}{Cmax}$$
 
 
 The hue enhancer is suitable for controlling chromatic enhancement LEDs, for instance the amber emitter of an RGBA LED. It kinda can be used to render full spectrum on RGB LEDs, with gains or transfer functions controlling the white ballance, but the color rendering matrix is more computationally efficient.
