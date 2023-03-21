@@ -9,14 +9,14 @@ ASCII Commands allow humans access to the inner workings of the operating system
 - A serial terminal software, such as Arduino's Serial Monitor
 
 #####[Core Commands](#core_commands)
-##### [Diagnose Commands](#diagnose_commands)
+#####[Diagnose Commands](#diagnose_commands)
 #####[Developer Commands](#developer_commands)
 
 
 ---
 
 
-## Core Commands {#core_commands}
+## Core Commands
 Core commands are always active.
 
 | Command | Arguments | Answer |  Description  |
