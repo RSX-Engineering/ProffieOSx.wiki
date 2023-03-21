@@ -21,36 +21,51 @@ Although ProffieOSx relies heavily on ProffieOS, not all the features of OS are 
 1. Prepare the [ProffieOS setup](https://pod.hubbe.net/proffieboard-setup.html).
 2. Open Arduino, go to 'Preferences' and add the following Board Manager URL: https://ultraproffie.com/package_ultraproffie_index.json 
 3. Go to 'Boards Manager' and install the 'UltraProffie' package.
-4. Download the [ProffieOSx source code](../) and open ProffieOS.ino.
-5. Select the appropriate board in Arduino. Make sure that the selected operating system is ProffieOSx.
+4. Download the [ProffieOSx source code](link) and open ProffieOS.ino.
+5. Select the appropriate board in Ardunio. Make sure that the selected operating system is ProffieOSx.
 6. Verify and upload as usual. 
-6. Copy the [board files](https://ultraproffie.com/pages/board_files), as well as any sound fonts and tracks you want, to the SD card. If your board is not equipped with an SD card, go to [ultraproffie.com](https://ultraproffie.com/), connect via USB and use 'Restore factory defaults' and 'Write font'.
+6. Copy the [board files](https://ultraproffie.com/boardfiles), as well as any sound fonts and tracks you want, to the SD card. If your board is not equipped with an SD card, go to [ultraproffie.com](https://ultraproffie.com/), connect via USB and use 'Restore factory defaults' and 'Write font'.
+
 
 ---
 ## Firmware Documentation
-(Work in progress)
+
+##### Supported Hardware
+* [UltraProffie Zero](UltraProffie-Zero) 
+* [UltraProffie Lite](UltraProffie-Lite) 
+* [Proffieboard V2](https://fredrik.hubbe.net/lightsaber/v5/board22.html) 
 
 ##### Core
-* [Board Configuration](Board-Configuration)
-* [Install Configuration](Install-Configuration)
-* [User Profile](User-Profile)
-* [Analog LEDs](Analog-LEDs)
-* [Power Manager](Power-Manager)
+* [COD and XML files](COD_and_XML) 
+* [Analog LEDs](Analog-LEDs) 
+* [Power Manager](Power-Manager) (coming soon)
+
+
+
+##### Config
+* [Board Configuration](Board-Configuration) (coming soon)
+* [Install Configuration](Install-Configuration) 
+* [User Profile](User-Profile) (coming soon)
+
 
 ##### Prop
-* [Twist & Tick Menu](Twist-&-Tick-Menu)
-* [UltraSaber Prop](UltraSaber-Prop)
+* [Twist & Tick Menu](Twist-&-Tick-Menu) (coming soon)
+* [UltraSaber Prop](UltraSaber-Prop) (coming soon)
 
 
 ##### Interface
-* [ASCII Commands](ASCII-Commands)
-* [Binary Commands](Binary-Commands)
+* [ASCII Commands](ASCII-Commands) 
+* [Binary Commands](Binary-Commands) (coming soon)
 
 
-##### Tools
-* [Interpolators](Interpolators)
-* [COD Reader](COD-Reader)
-* [CPU Probe](CPU-Probe)
+##### Common Tools
+* [COD Reader](COD-Reader) 
+* [Interpolators](Interpolators) 
+* [CPU Probes](CPU-Probe) 
+* [Developer's Setup](Dev-Setup)(coming soon)
+
+
+
 
 ---
-<p style='text-align: right; font-size:66% '> FileVer. 1, 2023-01. (C) Marius RANGU @ RSX Engineering. License: GPL v3. </p> 
+<p style='text-align: right; font-size:66% '> (C) RSX Engineering SRL. FileVer. 1.2 / March 2023 </p> 
