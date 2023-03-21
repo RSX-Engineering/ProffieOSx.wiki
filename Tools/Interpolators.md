@@ -43,9 +43,9 @@ Interpolators are defined as templates of two data types:
 * __REFT__ = reference type: the data type used to reprezent the reference points (interpolation table)
 * __WORKT__ = working type: the data type used to calculate and output interpolated values
 
-Unless specialized to handle specific combinations of REFT and WORKT, interpolator types must be chosen so that: $WORKT$ can represent $ -REFT^2$
+Unless specialized to handle specific combinations of REFT and WORKT, interpolator types must be chosen so that: $WORKT$ can represent $-REFT^2$
 
-![Class diagram](http://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/wiki/RSX-Engineering/ProffieOSx/Tools/pOSx67_common_xInterpolator_UMLClass.plantuml)
+![Class diagram](http://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/wiki/RSX-Engineering/ProffieOSx/Tools/pOSx67_common_xInterpolator_UMLclass.plantuml)
 
 
 ---
