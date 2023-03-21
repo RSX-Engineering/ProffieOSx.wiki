@@ -144,12 +144,7 @@ The install configuration is applied at startup, before playing the boot sound, 
 
 The sequence diagram of the install procedure is illustrated below:
 
-```plantuml
-@startuml
-    !include pOSx65_config_xInstall_UMLseq.plantuml
-@enduml
-```
-
+![Class diagram](http://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/wiki/RSX-Engineering/ProffieOSx/Config/pOSx65_config_xInstall_UMLseq.plantuml)
 
 ---
 <p style='text-align: right; font-size:66% '> (C) RSX Engineering SRL. FileVer. 1.1 / Mar. 2023 </p> 
