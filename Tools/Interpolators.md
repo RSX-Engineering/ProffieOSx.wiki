@@ -1,14 +1,23 @@
 <p style='text-align: left; font-size:66% '> ProffieOS v6.7x007  </p> 
 # **xInterpolators**
+
+
 ---
+
+
 ## What they do
+
+
 This sentence uses `$` delimiters to show math inline:  $\sqrt{3x-1}+(1+x)^2$
 
 Interpolators allow calculations of $y=f(x)$, with function $f$ defined by a set of reference points: 
 $$(x_0, y_0), (x_1, y_1), ... (x_N-1, y_N-1)$$ 
 Several interpolators are implemented, optimized for various use cases:
+
 * __*Transfer function (TF)*__: linear, uni-dimensional interpolation
+
 * __*Look-up table (LUT)*__: linear, uni-dimensional interpolation on a scalable grid. Only the $ [y_0, y_1, ... y_N-1] $ reference values are provided, with $ [x_0, x_1, ... x_N-1] $  equally spaced in a range $ [Xmin, Xmax] $
+
 * __*Real-time sequence (RTS)*__: linear, uni-dimensional, recursive interpolation. The recursive interpolation allows faster calculations but output values can be calculated only in a sequence: $ y(0), y(Ts), y(2 \cdot Ts), y(3 \cdot Ts), ... $, with $ Ts $ = sampling time. A RTS interpolator is designed for sampling a function defined by randomly-spaced reference points.
 
 
