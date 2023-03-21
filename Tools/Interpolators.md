@@ -17,7 +17,7 @@ Several interpolators are implemented, optimized for various use cases:
 
 ---
 ## Interpolation tables
-All interpolators require at least two data points in order to run, and those can be provided programatically at initialization or can be read from the storage memory. Interpolation tables can be stored in binary COD files - see [COD and XML](common/COD_and_XML.md) for details. A COD file can store one or more tables, each identified by a numerical ID, and can have multiple lines and columns. The format of the COD entry holding an interpolation table is similar regardless of the type of interpolator, and must be constructor with the following format:
+All interpolators require at least two data points in order to run, and those can be provided programatically at initialization or can be read from the storage memory. Interpolation tables can be stored in binary COD files - see [COD and XML](COD and XML) for details. A COD file can store one or more tables, each identified by a numerical ID, and can have multiple lines and columns. The format of the COD entry holding an interpolation table is similar regardless of the type of interpolator, and must be constructor with the following format:
 
 ```xml
 <InterpolatorTable BinOrder="48">  <!--! set BinOrder !-->
