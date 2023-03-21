@@ -24,7 +24,7 @@ The block diagram below is intended to support firmware debug & development, but
 @enduml
 ```
 
-
+![Class diagram](http://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/RSX-Engineering/ProffieOSx/Hardware/UltraProffie-Lite Hardware.plantuml)
 
 
 
