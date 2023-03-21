@@ -162,7 +162,10 @@ $s = scale * \frac{256 * Cmax}{Cmax - Cmin}$
 
 *   __Hue__ (type = 'h'): this renderer responds only to a __target color__, providing an output proportional to the content of that color in the RGB control value. The brightness provided by this renderer is proportional to average of the control R, G, B components weighted by the target R, G, B components, scaled with the inverse of saturation so it won't alter the white ballance:
 
-$h=scale*\frac{R*targetR+G*targetG+B*targetB}{targetR+targetG+targetB}*\frac{Cmax-Cmin}{Cmax}$
+
+
+$$h=scale*\frac{R*targetR+G*targetG+B*targetB}{targetR+targetG+targetB}*\frac{Cmax-Cmin}{Cmax}$$
+
 
 The hue enhancer is suitable for controlling chromatic enhancement LEDs, for instance the amber emitter of an RGBA LED. It kinda can be used to render full spectrum on RGB LEDs, with gains or transfer functions controlling the white ballance, but the color rendering matrix is more computationally efficient.
 
