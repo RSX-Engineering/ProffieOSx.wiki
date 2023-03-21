@@ -508,13 +508,8 @@ Normally all the data associated with LEDs is stored in the LED library file cal
     
 
 * #### Details 
-```plantuml
-@startuml
-    !include pOSx67_blades_xAnalogLED_UMLclass.plantuml
-    title __Class diagram__
-    skinparam TitleFontSize 16
-@enduml
-```
+
+![Class diagram](http://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/wiki/RSX-Engineering/ProffieOSx/Core/pOSx67_blades_xAnalogLED_UMLclass.plantuml)
 
 ---
 <p style='text-align: right; font-size:66% '> (C) RSX Engineering SRL. FileVer. 1.1 / Oct. 2022 </p> 
