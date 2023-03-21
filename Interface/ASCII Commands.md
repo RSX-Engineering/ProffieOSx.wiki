@@ -2,7 +2,7 @@
 
 # **ASCII Commands**
 
-ASCII Commands allow humans access to the inner workings of the operating system. For machine access, see [Binary Commands](link).
+ASCII Commands allow humans access to the inner workings of the operating system. For machine access, see [Binary Commands](Binary Commands).
 
 ##### Requirements:
 - USB / UART connection to a compatible board
@@ -55,7 +55,7 @@ Core commands are always active.
 | **set_sensitivity** | s / c / b / k / t / w / m  , _\<value>_ | Explicit text | Change a single motion sensitivity (see get_sensitivity) |
 | **save_profile** | - | Guarded ASCII* | Save user settings, colors and sensitivities in preset.cod |
 | **alive** | - | Guarded ASCII* | Reports prop and battery state |
-| **openSession** | - | Explicit text | Open binary session. <br /> ASCII commands will no longer be available, until the binary session is closed or the board is reset. See [Binary Commands](link) for details. | 
+| **openSession** | - | Explicit text | Open binary session. <br /> ASCII commands will no longer be available, until the binary session is closed or the board is reset. See [Binary Commands](Binary Commands) for details. | 
 
 \* Guarded ASCII answers are used for machine interface and follow this format:
 
