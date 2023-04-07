@@ -1,6 +1,6 @@
 
-* [Home](Home)
 # Content
+* [Home](Home)
 ## Supported Hardware
 * [UltraProffie Zero](UltraProffie-Zero) 
 * [UltraProffie Lite](UltraProffie-Lite) 
