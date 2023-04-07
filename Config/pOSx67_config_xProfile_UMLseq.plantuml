@@ -1,0 +1,137 @@
+@startuml 
+title Presets and styles
+skinparam TitleFontSize 30
+
+
+boundary "xProfile" as profile order 10
+participant "prop:\nPROP_TYPE" as prop order 20
+participant ":xCodReader" as reader order 30
+participant "presets[]:\nxPreset" as presets order 40
+participant "current_config\n->blade#:\nBladeBase" as blade order 50
+participant ":SaberBase" as saberbase order 60
+
+== Set profile ==
+?o-> profile : SetUserProfile()
+activate profile
+    ' ReadProfile()
+    profile -> profile : <back:LightGreen><b>ReadProfile()
+    activate profile #LightGreen
+        profile -> reader 
+        activate reader
+
+        profile <- reader : Open()\nFindEntry()\nReadEntry()\nClose()
+        destroy reader
+        deactivate reader
+    deactivate profile
+    
+    ' LoadActivePresets()
+    profile -> profile : <back:LightGreen><b>LoadActivePresets() 
+    activate profile #LightGreen
+        profile -> reader 
+        activate reader
+
+        profile <- reader : Open()\nFindEntry()\nReadEntry()\nClose()
+        destroy reader
+        deactivate reader
+
+        profile <-> presets : resize()
+
+        profile -> reader : Open()
+        activate reader
+            group repeat [each preset in active table]
+                profile -> presets : FastRead()
+                activate presets
+                    presets <-> reader : FindEntry()\nReadEntry()
+                    presets -> presets : <back:LightBlue><b>AssignStylesToBlades()
+                    activate presets #LightBlue
+                        ' presets <-> style : GetStyle()\nGetDefaultStyle()
+                        note over presets #White
+                            1. Find all installed blades
+                            2. Find all styles referenced by preset
+                            3. Assign a style to each installed blade
+                            4. If (3) fails, assigned default style
+                        end note
+                    presets <[hidden]- presets
+
+                    deactivate presets
+                profile <- presets
+                deactivate presets
+                
+                profile -> presets : CheckSounds()
+                activate presets
+                    note over presets #White
+                        1. Check font, replace with default if not found
+                        2. Check track, disable if not found
+                    end note
+                profile <- presets 
+                deactivate presets
+                
+            end group
+        profile <- reader : Close()
+        destroy reader
+        deactivate reader
+
+    deactivate profile
+deactivate profile
+
+== Set preset ==
+?o-> prop : ActivateBlades()
+activate prop
+    group repeat [each installed blade]
+        prop -> blade : Activate()
+        activate blade
+        prop <- blade 
+        deactivate blade
+    end group
+deactivate prop
+
+?o-> prop : ChangePreset()
+activate prop
+    prop -> prop : <back:LightPink><b>FreeBladeStyles()
+    activate prop #LightPink
+        group repeat [each installed blade]
+        prop -> blade : UnSetStyle()
+        activate blade
+        prop <- blade 
+        deactivate blade
+        note over prop #White
+            delete <i>BladeStyle*
+        end note
+    end group   
+    deactivate prop
+
+    prop -> prop : <back:LightPink><b>AllocateBladeStyles()
+    activate prop #LightPink
+        group repeat [each installed blade]
+        create StyleFactory order 25
+        prop -> StyleFactory : make()
+        activate StyleFactory
+        prop <- StyleFactory : <i>BladeStyle*
+        deactivate StyleFactory
+
+        prop -> blade : SetStyle()
+        activate blade
+        prop <- blade 
+        deactivate blade
+    end group   
+    deactivate prop
+
+    prop -> saberbase : SetVariation()
+    activate saberbase
+    prop <- saberbase 
+    deactivate saberbase
+
+    prop -> prop : <back:LightPink><b>chdir()
+    activate prop #LightPink
+        note over prop #White
+            Change sound font
+        end note
+    prop <[hidden]- prop
+    deactivate prop
+
+
+deactivate prop
+
+
+
+@enduml

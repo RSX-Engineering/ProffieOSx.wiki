@@ -1,0 +1,53 @@
+@startuml
+package "profile.cod" as profileCOD {
+    map "**Profile**" as Profile {
+        ID => 1..10
+        Handler => 12
+        StealthVolume => 0..21000
+        CombatVolume => StealthVolume..65535
+        StealthBrightness => 0..21000
+        CombatBrightness => StealthBrightness..65535
+        MasterSensitivity => 0..255
+        SwingSensitivity => 0..255
+        ClashSensitivity => 0..255
+        StabSensitivity => 0..255
+        ShakeSensitivity => 0..255
+        TapSensitivity => 0..255
+        TwistSensitivity => 0..255
+        MenuSensitivity => 0..255
+        ActivePresets => table ID
+        CurrentPreset => index in table = 1..NP
+    }    
+
+    map "**PresetsTable**" as PresetsTable {
+        ID => local (<1000)
+        Handler => 14
+        Size => | NP | 2 |
+        Table => | PresetID[1] | ColorVariation[1] |\n| PresetID[2] | ColorVariation[2] |\n|  ... | ... |\n| PresetID[NP] | ColorVariation[NP] |         
+    }
+
+    note left of PresetsTable #AliceBlue
+        Table has 2 rows and NP columns.
+        NP is the number of presets referenced by the table
+    end note
+
+    Profile::ActivePresets --> PresetsTable
+    Profile::CurrentPreset --> PresetsTable::Table
+    
+} 
+package "presets.cod" as presetsCOD {
+   
+    map "**Preset**" as preset {
+        ID => 6000+
+        Handler => 13
+        Name => (up to 12 characters)
+        font => (up to 15 characters)
+        track => (up to 21 characters)
+        bladeStyles => | style[1] |\n| style[2]|\n| style[3]|\n| style[4]|\n| style[5]|\n| style[6]|
+    }
+
+    PresetsTable::Table -l-> preset   
+
+}
+
+@enduml

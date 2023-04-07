@@ -1,0 +1,30 @@
+@startuml
+    
+    object userProfile {
+        stealthVolume = 0..21000 <color:Gray>// volume in Stealth mode
+        stealthBrightness = 0..21000 <color:Gray>// brightness in Stealth mode
+        combatVolume = stealthVolume..65535 <color:Gray>// volume in Combat mode
+        combatBrightness = stealthBrightness..65535 <color:Gray>// brightness in Combat mode
+        masterVolume = 1..65535 <color:Gray>// volume now 
+        masterBrightness = 1..65535 <color:Gray>// brightness now 
+        apID <color:Gray>// Active presets table ID
+        preset <color:Gray>// Index of current preset in active presets table
+        clashSensitivity
+        swingSensitivity
+        clashSensitivity
+        stabSensitivity
+        shakeSensitivity
+        tapSensitivity <color:Gray>// For double-tap detection
+        twistSensitivity <color:Gray>// For force and double-twist detection
+        menuSensitivity <color:Gray>// For on-board menu twist & scroll
+    }
+    file "xProfile.h" as xProfile { 
+
+
+
+    }
+    xProfile --> userProfile : **ReadProfile**\n(filename, ID)
+    xProfile --> userProfile : **SetUserProfile**\n(filename)
+    xProfile --> userProfile : **WriteUserProfile**\n(filename, ID)
+    
+@enduml

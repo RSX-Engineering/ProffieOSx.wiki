@@ -7,14 +7,14 @@
 ## Core
 * [COD and XML files](COD_and_XML) 
 * [Analog LEDs](Analog-LEDs) 
-* [Power Manager](Power-Manager) (coming soon)
+* [Power Manager](Power-Manager)
 
 
 
 ## Config
 * [Board Configuration](Board-Configuration) (coming soon)
 * [Install Configuration](Install-Configuration) 
-* [User Profile](User-Profile) (coming soon)
+* [User Profile](User-Profile)
 
 
 ## Prop
@@ -24,7 +24,7 @@
 
 ## Interface
 * [ASCII Commands](ASCII-Commands) 
-* [Binary Commands](Binary-Commands) (coming soon)
+* [Binary Commands](Binary-Commands)
 
 
 ## Common Tools

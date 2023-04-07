@@ -9,6 +9,9 @@ The install configuration specifies the parameters of the hardware peripherals t
 
 The install configuration is defined by the __install.cod__ file - see [COD and XML files](COD-and-XML) for details. This file can be generated from a human-readable XML file converted into a COD file using the 'Advanced' section on ultraproffie.com, but this is the hard way. The easy way is to let UltraProffie Launcher, the software interface hosted on ultraproffie.com, to manipulate the installation file. UltraProffie Launcher only runs on Google Chrome.
 
+
+
+
 ---
 ## Installation file: install.cod
 The installation file uses several entries to define the install configuration:
@@ -75,12 +78,12 @@ The COD entries used by the installation file are detailed below:
 ---
 ## Implementation
 
-The install configuration is applied at startup, before playing the boot sound, by the function **xInstall()**. If diagnose mode is enabled at compile time, the installer will report every step and eventual errors through the serial terminal.
+The install configuration is applied at startup, before playing the boot sound, by the function **xInstall()**. If diagnose mode is enabled at compile time, this function will report every step and eventual errors through the serial terminal. 
 
-The sequence diagram of the install procedure is illustrated below:
+The install configuration data is stored by the static global object **installConfig**, which is also initialized by the xInstall() function, but most of the installation data is not stored by this object - it is all applied by creating and configuring various other objects.
 
 ![Class diagram](http://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/wiki/RSX-Engineering/ProffieOSx/Config/pOSx65_config_xInstall_UMLseq.plantuml)
 
 ---
-<p style='text-align: right; font-size:66% '> (C) RSX Engineering SRL. FileVer. 1.1 / Mar. 2023 </p> 
+<p style='text-align: right; font-size:66% '> (C) RSX Engineering SRL. FileVer. 1.2 / Mar. 2023 </p> 
 

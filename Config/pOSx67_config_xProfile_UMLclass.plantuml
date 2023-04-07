@@ -1,0 +1,206 @@
+@startuml 
+title xProfile
+skinparam TitleFontSize 30
+skinparam linetype ortho
+' footer "ProffieOS v6.7x"
+hide struct methods
+hide <<global>> circle
+hide <<uses>> methods
+hide <<uses>> circle
+hide enum methods
+allow_mixing
+skinparam dpi 120
+  
+class xPreset {
+    +id : uint16 <color:Gray> // ID used in COD file
+    +name : char[16] <color:Gray> // Display name - not an identifier
+    +font : char[16]
+    +track : char[22]
+    +variation : uint32 <color:Gray> // Color variation
+    +bladeStyle : StyleDescriptor*[NUM_BLADES]  <color:Gray> // One style descriptor pointer for each supported blade, even if uninstalled.
+    +xPreset()  <color:Gray> // Clears data
+    +xPreset(id:uint16) <color:Gray> // Clears data and sets id
+    +Read(filename:char*, ID:uint16) : bool <color:Gray> // Read a preset from a COD file and assign blade styles
+    +FastRead(file:xCodReader*, ID:uint16) : bool  <color:Gray> // Same as 'Read' but file is already open
+    +Print() <color:Gray> // Report preset at STDOUT
+    -AssignStylesToBlades(presetData:presetData_t) : bool <color:Gray> // Assign preset styles - or defaults - to all blades
+    -CheckSounds() : bool  <color:Gray> // Check preset font and track, replace with defaults if fails
+}
+
+class StyleDescriptor {
+    +stylePtr : StyleFactory* <color:Gray> // StyleFactory dinamically creates templatized BladeStyle objects. "Style Code" goes here !!!
+    +name : char*  <color:Gray> // Style identifier
+    +good4 : StyleHeart = enum {_4analog, _4pixel, ..} <color:Gray> // Style compatibility
+    +StyleDescriptor()
+    +StyleDescriptor(styleptr:StyleFactory*, name:char*, goodFor:StyleHeart)
+}
+
+class styles as "styles.h" <<global>>   {
+   **styles** : vector<StyleDescriptor> <color:Gray> // All firmware-based styles are defined here
+   GetStyle(styleName:char*) : StyleDescriptor* <color:Gray> // Get pointer to a style in the 'styles' vector - by name
+   GetDefaultStyle(good4:StyleHeart) : StyleDescriptor* <color:Gray> // Get pointer to first style good for something
+
+}
+
+styles *-- StyleDescriptor
+
+struct presetData_t <<packed>> {
+    name : char[16]
+    font : char[16]
+    track : char[16]
+    styleName : char[MAX_STYLES_PER_PRESET][16] \n <color:Gray> // Style names are identifiers for firmware-based styles!
+}
+
+xPreset +-- presetData_t
+
+class config as "osx_config.h" <<global>>   {
+   **presets** : vector<xPreset>
+   **blades[]** : BladeConfig = {0, .. 0, &presets}
+}
+
+struct BladeConfig {
+    blade# : BladeBase* <color:Gray> // One for each supported blade
+    presets : vector<xPreset>* <color:Gray> 
+}
+
+config *-- xPreset
+config *-l- BladeConfig
+xPreset o-- StyleDescriptor
+
+
+
+
+' class "CodEntry                                                         " as CodEntry <<(U,#FF7700)union>> {
+'     table : Table       
+'     structure : Struct    
+'     bin : Bin
+' }
+
+' hide CodEntry methods
+
+' class Table <<(S,LightGray)struct>> {
+'     ID : uint16
+'     Handler : uint16
+'     Rows : uint16
+'     Columns : uint16
+'     DataType : uint8    
+' }
+' class Struct <<(S,LightGray)struct>> {
+'     ID : uint16
+'     Handler : uint16
+'     Size : uint16 <color:Gray>//  in bytes
+    
+' }
+
+' class Bin <<(S,LightGray)struct>> {
+'     ID : uint16
+'     Handler : uint16
+'     Size : uint32 <color:Gray>//  in bytes
+'     CRC32 : uint32 <color:Gray>//  STM polynomial
+' }
+
+' CodEntry +-- Table
+' CodEntry +-- Struct
+' CodEntry +-- Bin
+
+' xCodReader *-- CodEntry
+
+' class xCodReader {
+'     +codProperties : CodEntry
+'     +entryType: uint8
+'     +codInterpreter: *xCodInterpreter
+'     +headerNrEntries : uint8
+'     +file : File
+'     -headerName : char*
+'     -openMode : uint8
+'     +xCodReader()
+'     +~xCodReader()
+'     +Open(filename:char*, openfor:uint8) : bool
+'     +GetEntry(nrCrt:uint8) : int8
+'     +FindEntry(ID:uint16) : int8 <color:Gray> // Updates datProperties; returns: -1=error, 0=not_found, 1=table, 2=struct 
+'     +ReadEntry(ID:uint16, dest:void*, destBytes:uint32) : uint32 <color:Gray> // Updates codProperties; returns number of bytes copied to 'dest'
+'     +CheckAndReadEntryThenClose(ID:uint16, handler:uint16, dest:void*, destBytes:uint32) : bool
+'     +OverwriteEntry(ID:uint16, buffer:void*, nrBytes:uint32, searchBy:uint8) : int32
+'     +Close()
+'     +PrintEntries(IDmin:uint16, IDmax:uint16) 
+'     -ReadHeader() : bool
+' }
+
+' class xCodInterpreter 
+' {
+'     #pfile: *File
+'     #codProperties: *CodEntry
+'     #entryType: *uint8
+'     +currentCodOffset: uint32
+'     +entryDataSize: uint32   
+'     +xCodInterpreter()
+'     +xCodInterpreter(pfile: *File, codProperties: *CodEntry, entryTpe: *uint8)
+'     +<Color:Green>{abstract}ReadProp(id: uint16, searchBy:uint8): bool
+'     +<Color:Green>{abstract}SearchProp(id: uint16, dataOffset: *uint32, searchBy:uint8): bool
+'     +<Color:Green>{abstract}BinCrc(fileOffset:uint32, size:uint32): uint32 
+'     +GetFileCrC(crcRead: *uint32): uint32
+'     +UpdateFileCrC(crcRead: *uint32): uint32
+'     +ReadData8(id: uint16, destBuffer: *uint8, size: uint32): bool 
+'     -FileCrC(crcRead:uint32) : uint32
+' }
+
+
+' class xCodInterpreter_V1
+' {
+'     -{static}V1_START_OFFSET : const uint8
+'     -{static}V1_STRUCT_PROP_SIZE: const uint8
+'     -{static}V1_ENTYPE_TABLE: const uint8
+'     -{static}V1_ENTYPE_STRUCT: const uint8
+'     -{static}V1_START_OFFSET: const uint8
+'     ........
+'     +xCodInterpreter_V1(pfile: *File, codProperties: *CodEntry, entryTpe: *uint8)
+'     +<Color:DarkRed>SearchProp(id: uint16, dataOffset: *uint32): bool
+'     +<Color:DarkRed>ReadProp(id: uint16): bool
+' }
+
+' class xCodInterpreter_V2
+' {
+'     -{static}V2_START_OFFSET : const uint8
+'     -{static}V2_TABLE_PROP_SIZE : const uint8
+'     -{static}V2_STRUCT_PROP_SIZE : const uint8
+'     -{static}V2_ENTYPE_TABLE : const uint8
+'     -{static}V2_ENTYPE_STRUCT : const uint8
+'     -{static}V2_DATATYPE_SIZE : const uint8
+'     ........
+'     +xCodInterpreter_V2(pfile: *File, codProperties: *CodEntry, entryTpe: *uint8)
+'     +<Color:DarkRed>SearchProp(id: uint16, dataOffset: *uint32): bool
+'     +<Color:DarkRed>ReadProp(id: uint16): bool
+'     -GetTypeFromString(source: *char): uint8
+'     -GetSizeOfType(dataType: uint8): int8
+'     -GetEntryType(uint8: entryType): uint8
+' }
+
+
+
+' class xCodInterpreter_V3
+' {
+'     -{static}V3_ENTYPE_BIN : const uint8
+'     -{static}V3_BIN_PROP_SIZE: const uint8
+'     ........
+'     +xCodInterpreter_V3(pfile: *File, codProperties: *CodEntry, entryTpe: *uint8)
+'     +<Color:DarkRed>SearchProp(id: uint16, dataOffset: *uint32): bool
+'     +<Color:DarkRed>ReadProp(id: uint16): bool
+'     +<Color:DarkRed>BinCrc(fileOffset:uint32, size:uint32): uint32 
+' }
+
+' rectangle Users as "xInterpolator
+' xAnalogLED_Driver_Legacy
+' xAnalogLED_Driver_oPWL
+' xAnalogLED_Channel
+' xAnalogLED
+' xInstall
+' xProfile"
+' Users -u-> xCodReader : <<uses>>
+' xCodReader o-- xCodInterpreter
+' xCodInterpreter <|-- xCodInterpreter_V1
+' xCodInterpreter <|-- xCodInterpreter_V2
+' xCodInterpreter_V2 <|-- xCodInterpreter_V3
+
+
+
+@enduml
