@@ -163,7 +163,7 @@ An analog LED is specified as a collection of analog LED channels. A complete de
 * a driver for each emitter
 * a color renderer
 
-The pin assignments are not included in the LED definition, as those are install parameters. For details about install configuration, see [OSx Configuration](Install-Configuration).
+The pin assignments are not included in the LED definition, as those are install parameters. For details about install configuration, see [Install Configuration](Install-Configuration).
 
 Analog LEDs are normally specified in a structure stored in a COD file, which references by ID the data required by drivers and color renderers. 
 

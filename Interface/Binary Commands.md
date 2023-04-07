@@ -47,29 +47,29 @@ Dir: &#x1F53B; \= Host to Board. &#9650; \= Board to Host
 The following commands are available and represent the content of S_DataPacket for &#x1F53B; and R_DataPacket for &#9650; from the protocol safety layer.
 	
 ##### Session Control Commands
-* [Hello](#hello_command)
-* [Unlock](#unlock_command)
-* [Bye](#bye_command)
+* [Hello](#hello-command)
+* [Unlock](#unlock-command)
+* [Bye](#bye-command)
 
 ##### Device Control Commands 
-* [Reset](#reset_command)	(Not implemented yet)	
-* [Get Errors](#get_errors_command) (Not implemented yet)
+* [Reset](#reset-command)	(Not implemented yet)	
+* [Get Errors](#get-errors-command) (Not implemented yet)
 
 
 ##### Memory Management Commands
-* [Info](#fyle_system_info_command)
-* [Format](#format_command)	
-* [Get Dir Files](#get_dir_files_command)	
-* [Remove File/Folder](#remove_command)	
-* [Remove Files](#remove_files_command)
+* [Info](#fyle-system-info-command)
+* [Format](#format-command)	
+* [Get Dir Files](#get-dir-files-command)	
+* [Remove File/Folder](#remove-command)	
+* [Remove Files](#remove-files-command)
 
 ##### Memory Access Commands
-* [Open Read](#open_read_command)
-* [File Read](#file_read_command)	
-* [Open Write](#open_write_command)	
-* [File Write](#file_write_command)
-* [File Close](#file_close_command)
-* [File CRC](#file_crc_command)
+* [Open Read](#open-read-command)
+* [File Read](#file-read-command)	
+* [Open Write](#open-write-command)	
+* [File Write](#file-write-command)
+* [File Close](#file-close-command)
+* [File CRC](#file-crc-command)
 
 ---
 ## Session Control Commands
@@ -82,7 +82,7 @@ Gets device identification and initiates communication session
 |-------|-------------------|-------------------|-------------------------------------------|
 |	&#x1F53B;	|	CommandID		|	1 [0]			|	0x01									|
 |		|					|					|											|
-|	&#9650;	|	Error			|	1 [0]			|	Command [error](#error_dictionary)		|
+|	&#9650;	|	Error			|	1 [0]			|	Command [error](#error-dictionary)		|
 |	&#9650;	|	HardwareID		|	4 [1]			|	HW id :  bit 31-24  ( 8 bits , 0 – UltraProffie Zero , 1 – UltraProffie Lite)  Audio : bit 23- 20 (4 bits, 0 – 2W, 1 – 3W) Charger: bit 19- 17 (3 bits, 0 – None , 1 - 1A) Sensor: bit 16 – 14 (3 bits, 0 - LSM) Protection: bit 13 (1 bit,  0/1 ) CPU: bit 12-10(3 bit, 0- stm32l431c8) |
 |	&#9650;	|	SerialNumber	|	4 [5]			|	Serial number (uint32)					|
 |	&#9650;	|	ErrorCount		|	2 [9]			|	Number of errors logged in RAM			|
@@ -102,7 +102,7 @@ Unlock communication session. Before receiving this, all commands except “Hell
 |	&#x1F53B;	|	Random			|	4 [1]			|	For future use, data sent is unused for now	|
 |	&#x1F53B;	|	RandomCheck		|	4 [5]			|	For future use, data sent is unused for now	|
 |		|					|					|												|
-|	&#9650;	|	Error			|	1 [0]			|	Command [error](#error_dictionary)			|
+|	&#9650;	|	Error			|	1 [0]			|	Command [error](#error-dictionary)			|
 |	&#9650;	|	OldLockState	|	1 [1]			|	Lock state before command (1 / 0)			|
 |	&#9650;	|	NewLockState	|	1 [2]			|	Lock state after command (1 / 0)			|
 
@@ -115,7 +115,7 @@ Ends communication session and resumes effects. To start a binary communication 
 |-------|-------------------|-------------------|-------------------------------------------|
 |	&#x1F53B;	|	CommandID		|	1 [0]			|	0x03									|
 |		|					|					|											|
-|	&#9650;	|	Error			|	1 [0]			|	Command [error](#error_dictionary)		|
+|	&#9650;	|	Error			|	1 [0]			|	Command [error](#error-dictionary)		|
 
 Dir: &#x1F53B; \= Host to Board. &#9650; \= Board to Host
 
@@ -132,7 +132,7 @@ Reset the board
 |-------|-------------------|-------------------|-------------------------------------------|
 |	&#x1F53B;	|	CommandID		|	1 [0]			|	0x20									|
 |		|					|					|											|
-|	&#9650;	|	Error			|	1 [0]			|	Command [error](#error_dictionary)		|
+|	&#9650;	|	Error			|	1 [0]			|	Command [error](#error-dictionary)		|
 
 Dir: &#x1F53B; \= Host to Board. &#9650; \= Board to Host
   
@@ -146,7 +146,7 @@ Get errors - to be defined later, draft definition bellow
 |	&#x1F53B;	|	CommandID		|	1 [0]			|	0x21									|
 |	&#x1F53B;	|	MaxErrors		|	2 [1]			|	Maximum number of errors to be reported (must fit the Tx buffer size: each error takes 5 bytes	|
 |		|					|					|											|
-|	&#9650;	|	Error			|	1 [0]			|	Command [error](#error_dictionary)		|
+|	&#9650;	|	Error			|	1 [0]			|	Command [error](#error-dictionary)		|
 |	&#9650;	|	RepErrors		|	2 [1]			|	Number of errors that are reported in the Errors field (≤ MaxErrors)	|
 |	&#9650;	|	UnrepErrors		|	2 [3]			|	Number of errors that remain unreported = actual number of errors - RepErrors	|
 |	&#9650;	|	Errors			|	0...5 \* RepErrors [5]	|	5 bytes per error: 4 bytes = SystemTick (number of [ms] from start); 1 byte = error code [Command Error Dictionary](#error_dictionary)	|
@@ -164,7 +164,7 @@ Returns File System information
 |-------|-------------------|-------------------|---------------------------------------------------|
 |	&#x1F53B;	|	CommandID		|	1 [0]			|	0x40											|
 |		|					|					|													|
-|	&#9650;	|	Error			|	1 [0]			|	Command [error](#error_dictionary)				|
+|	&#9650;	|	Error			|	1 [0]			|	Command [error](#error-dictionary)				|
 |	&#9650;	|	InitialMounted	|	1 [1]			|	1 if disk was already mounted , 0 otherwise		|
 |	&#9650;	|	Mounted			|	1 [2]			|	1 if disk mounted successfully, 0 otherwise		|
 |	&#9650;	|	DiskSize		|	8 [3]			|	Disk size in bytes								|
@@ -183,7 +183,7 @@ Format disk (storage memory)
 |-------|-------------------|-------------------|---------------------------------------------------|
 |	&#x1F53B;	|	CommandID		|	1 [0]			|	0x41											|
 |		|					|					|													|
-|	&#9650;	|	Error			|	1 [0]			|	Command [error](#error_dictionary)				|
+|	&#9650;	|	Error			|	1 [0]			|	Command [error](#error-dictionary)				|
 |	&#9650;	|	Result			|	1 [1]			|	0 success, error otherwise						|
 
 Dir: &#x1F53B; \= Host to Board. &#9650; \= Board to Host
@@ -197,7 +197,7 @@ Return the folders and files from received path, a null terminated string (e.g. 
 |	&#x1F53B;	|	PageNr			|	1 [1]			|	Default 1, if page is out of range returns first page	|
 |	&#x1F53B;	|	Path			|	n [2]			|	Null terminated string path (n - size of path string, max 256 bytes)	|
 |		|					|					|															|
-|	&#9650;	|	Error			|	1 [0]			|	Command [error](#error_dictionary)						|
+|	&#9650;	|	Error			|	1 [0]			|	Command [error](#error-dictionary)						|
 |	&#9650;	|	PageNr			|	1 [1]			|	Returned page number (can be different from requested - if requested out of range)	|
 |	&#9650;	|	TotalPages		|	1 [2]			|	Number of total pages									|
 |	&#9650;	|	NrOfEntries		|	1 [3]			|	Number of entries returned (on current page)			|
@@ -219,7 +219,7 @@ Deletes a file or an empty folder (folder must be empty to remove; first remove 
 |	&#x1F53B;	|	CommandID		|	1 [0]			|	0x43													|
 |	&#x1F53B;	|	Path			|	n [1]			|	Null terminated string path (n - size of path string, max 256 bytes)	|
 |		|					|					|															|
-|	&#9650;	|	Error			|	1 [0]			|	Command [error](#error_dictionary)						|
+|	&#9650;	|	Error			|	1 [0]			|	Command [error](#error-dictionary)						|
 |	&#9650;	|	Result			|	1 [1]			|	1 success, 0 fail										|
 |	&#9650;	|	Attribute		|	1 [2]			|	Attribute flags of deleted path file/folder (READONLY 0x01; HIDDEN 0x02; SYSTEM 0x04; VOLUME 0x08; DIR/Folder 0x10; ARC/File  0x20)	|
 
@@ -233,7 +233,7 @@ Deletes all files from a folder (first level only, no recursion)
 |	&#x1F53B;	|	CommandID		|	1 [0]			|	0x43													|
 |	&#x1F53B;	|	Path			|	n [1]			|	Null terminated string path (n - size of path string, max 256 bytes)	|
 |		|					|					|															|
-|	&#9650;	|	Error			|	1 [0]			|	Command [error](#error_dictionary)						|
+|	&#9650;	|	Error			|	1 [0]			|	Command [error](#error-dictionary)						|
 |	&#9650;	|	NrFiles			|	2 [1]			|	Number of removed/deleted files							|
 |	&#9650;	|	Result			|	1 [3]			|	1 success, 0 fail										|
 
@@ -251,7 +251,7 @@ Open a file for reading
 |	&#x1F53B;	|	CommandID		|	1 [0]			|	0x50											|
 |	&#x1F53B;	|	Path			|	n [1]			|	Null terminated string path (n - size of path string, max 256 bytes; e.g. "defaultFont/blast01.waw\0")	|
 |		|					|					|													|
-|	&#9650;	|	Error			|	1 [0]			|	Command [error](#error_dictionary)				|
+|	&#9650;	|	Error			|	1 [0]			|	Command [error](#error-dictionary)				|
 |	&#9650;	|	FileSize		|	4 [1]			|	File size in bytes								|
 
 Dir: &#x1F53B; \= Host to Board. &#9650; \= Board to Host
@@ -265,7 +265,7 @@ Read from an opened for reading file
 |	&#x1F53B;	|	NrReqBytes		|	2 [1]			|	Number of requested bytes to be read from the current offset (currently max 1024)	|
 |	&#x1F53B;	|	OffsetInFile	|	4 [3]			|	Relative offset in current file from where to read	|
 |		|					|					|													|
-|	&#9650;	|	Error			|	1 [0]			|	Command [error](#error_dictionary)				|
+|	&#9650;	|	Error			|	1 [0]			|	Command [error](#error-dictionary)				|
 |	&#9650;	|	NrReadBytes		|	2 [1]			|	Number of bytes read							|
 |	&#9650;	|	CurrentOffset	|	4 [3]			|	Current file position reached after read command	|
 |	&#9650;	|	DataContent		|	NrReadBytes [7]	|	Actual file data content						|
@@ -280,7 +280,7 @@ Open a file for writing, if it doesn't exist it creates it and it’s necessary 
 |	&#x1F53B;	|	CommandID		|	1 [0]			|	0x51											|
 |	&#x1F53B;	|	Path			|	n [1]			|	Null terminated string path (n - size of path string, max 256 bytes; e.g. "defaultFont/blast01.waw\0")	|
 |		|					|					|													|
-|	&#9650;	|	Error			|	1 [0]			|	Command [error](#error_dictionary)				|
+|	&#9650;	|	Error			|	1 [0]			|	Command [error](#error-dictionary)				|
 
 Dir: &#x1F53B; \= Host to Board. &#9650; \= Board to Host
 
@@ -294,7 +294,7 @@ Write data content in an opened for write file
 |	&#x1F53B;	|	NrBytesToWrite	|	2 [5]			|	Number of bytes to write (currently max 1024)	|
 |	&#x1F53B;	|	DataContent		|	NrBytesToWrite [7]	|	Actual data content to write to file		|
 |		|					|					|													|
-|	&#9650;	|	Error			|	1 [0]			|	Command [error](#error_dictionary)				|
+|	&#9650;	|	Error			|	1 [0]			|	Command [error](#error-dictionary)				|
 |	&#9650;	|	CurrentOffset	|	4 [1]			|	Current file position reached after the write operation	|
 |	&#9650;	|	NrBytesWritten	|	2 [5]			|	Actual number of written bytes					|
 
@@ -308,7 +308,7 @@ Close currently opened file (for write or for read)
 |-------|-------------------|-------------------|---------------------------------------------------|
 |	&#x1F53B;	|	CommandID		|	1 [0]			|	0x54											|
 |		|					|					|													|
-|	&#9650;	|	Error			|	1 [0]			|	Command [error](#error_dictionary)				|
+|	&#9650;	|	Error			|	1 [0]			|	Command [error](#error-dictionary)				|
 
 Dir: &#x1F53B; \= Host to Board. &#9650; \= Board to Host
 
@@ -320,7 +320,7 @@ Calculate CRC32 of a file; does not require the file to be opened
 |	&#x1F53B;	|	CommandID		|	1 [0]			|	0x55											|
 |	&#x1F53B;	|	Path			|	n [1]			|	Null terminated string path (n - size of path string, max 256 bytes; e.g. "defaultFont/blast01.waw\0")	|
 |		|					|					|													|
-|	&#9650;	|	Error			|	1 [0]			|	Command [error](#error_dictionary)				|
+|	&#9650;	|	Error			|	1 [0]			|	Command [error](#error-dictionary)				|
 |	&#9650;	|	CRC32			|	4 [1]			|	Calculated CRC32								|
 
 Dir: &#x1F53B; \= Host to Board. &#9650; \= Board to Host
