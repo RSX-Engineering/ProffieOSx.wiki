@@ -1,4 +1,4 @@
-<p style='text-align: left; font-size:66% '> ProffieOS v6.7x010  </p> 
+<p style='text-align: left; font-size:66% '> ProffieOS v6.7x009  </p> 
 
 # **Power Manager**
 ---
