@@ -19,7 +19,7 @@ Opening Session…\n
 Every transaction of bytes in binary mode must be wrapped in this manner.
 
 |	Dir	|	Field			|	Size [offset]	|	Description								|
-|-------|-------------------|-------------------|-------------------------------------------|
+|:-------:|-------------------|-------------------|-------------------------------------------|
 |	&#x1F53B;	|	S_TransactionID	|	2 [0]			|	Transaction ID decided by the sender	|
 |	&#x1F53B;	|	S_DataPacketLen	|	2 [2]			|	Size of DataPacket (max 1044)			|
 |	&#x1F53B;	|	S_ErrorFlags	|	2 [4]			|	Error Flags								|
@@ -37,7 +37,7 @@ Dir: &#x1F53B; \= Host to Board. &#9650; \= Board to Host
 #### Safety Layer Error Flags (16 bit field)
 
 |	Bit	|	Error					|	Description																					|
-|-------|---------------------------|-----------------------------------------------------------------------------------------------|
+|:-------:|---------------------------|-----------------------------------------------------------------------------------------------|
 |	16	|	Header					|	Received < 6 bytes and could not determine how many bytes the packet should have and wait	|
 |	15	|	Data Length				|	Incoming package with too many bytes														|
 |	14	|	Received Data timeout	|	Timeout on received data																	|
@@ -79,7 +79,7 @@ The following commands are available and represent the content of S_DataPacket f
 Gets device identification and initiates communication session	
 
 |	Dir	|	Field			|	Size [offset]	|	Description								|
-|-------|-------------------|-------------------|-------------------------------------------|
+|:-------:|-------------------|-------------------|-------------------------------------------|
 |	&#x1F53B;	|	CommandID		|	1 [0]			|	0x01									|
 |		|					|					|											|
 |	&#9650;	|	Error			|	1 [0]			|	Command [error](#error-dictionary)		|
@@ -97,7 +97,7 @@ Dir: &#x1F53B; \= Host to Board. &#9650; \= Board to Host
 Unlock communication session. Before receiving this, all commands except “Hello” and “Bye” are not executed
 
 |	Dir	|	Field			|	Size [offset]	|	Description									|
-|-------|-------------------|-------------------|-----------------------------------------------|
+|:-------:|-------------------|-------------------|-----------------------------------------------|
 |	&#x1F53B;	|	CommandID		|	1 [0]			|	0x02										|
 |	&#x1F53B;	|	Random			|	4 [1]			|	For future use, data sent is unused for now	|
 |	&#x1F53B;	|	RandomCheck		|	4 [5]			|	For future use, data sent is unused for now	|
@@ -112,7 +112,7 @@ Dir: &#x1F53B; \= Host to Board. &#9650; \= Board to Host
 Ends communication session and resumes effects. To start a binary communication session, host will have to issue ”openSession” (ASCII) , “Hello” and “Unlock” commands.
 
 |	Dir	|	Field			|	Size [offset]	|	Description								|
-|-------|-------------------|-------------------|-------------------------------------------|
+|:-------:|-------------------|-------------------|-------------------------------------------|
 |	&#x1F53B;	|	CommandID		|	1 [0]			|	0x03									|
 |		|					|					|											|
 |	&#9650;	|	Error			|	1 [0]			|	Command [error](#error-dictionary)		|
@@ -129,7 +129,7 @@ Dir: &#x1F53B; \= Host to Board. &#9650; \= Board to Host
 Reset the board
 
 |	Dir	|	Field			|	Size [offset]	|	Description								|
-|-------|-------------------|-------------------|-------------------------------------------|
+|:-------:|-------------------|-------------------|-------------------------------------------|
 |	&#x1F53B;	|	CommandID		|	1 [0]			|	0x20									|
 |		|					|					|											|
 |	&#9650;	|	Error			|	1 [0]			|	Command [error](#error-dictionary)		|
@@ -142,7 +142,7 @@ Dir: &#x1F53B; \= Host to Board. &#9650; \= Board to Host
 Get errors - to be defined later, draft definition bellow
 
 |	Dir	|	Field			|	Size [offset]	|	Description								|
-|-------|-------------------|-------------------|-------------------------------------------|
+|:-------:|-------------------|-------------------|-------------------------------------------|
 |	&#x1F53B;	|	CommandID		|	1 [0]			|	0x21									|
 |	&#x1F53B;	|	MaxErrors		|	2 [1]			|	Maximum number of errors to be reported (must fit the Tx buffer size: each error takes 5 bytes	|
 |		|					|					|											|
@@ -161,7 +161,7 @@ Dir: &#x1F53B; \= Host to Board. &#9650; \= Board to Host
 Returns File System information
 
 |	Dir	|	Field			|	Size [offset]	|	Description										|
-|-------|-------------------|-------------------|---------------------------------------------------|
+|:-------:|-------------------|-------------------|---------------------------------------------------|
 |	&#x1F53B;	|	CommandID		|	1 [0]			|	0x40											|
 |		|					|					|													|
 |	&#9650;	|	Error			|	1 [0]			|	Command [error](#error-dictionary)				|
@@ -180,7 +180,7 @@ Dir: &#x1F53B; \= Host to Board. &#9650; \= Board to Host
 Format disk (storage memory)
 
 |	Dir	|	Field			|	Size [offset]	|	Description										|
-|-------|-------------------|-------------------|---------------------------------------------------|
+|:-------:|-------------------|-------------------|---------------------------------------------------|
 |	&#x1F53B;	|	CommandID		|	1 [0]			|	0x41											|
 |		|					|					|													|
 |	&#9650;	|	Error			|	1 [0]			|	Command [error](#error-dictionary)				|
@@ -192,7 +192,7 @@ Dir: &#x1F53B; \= Host to Board. &#9650; \= Board to Host
 Return the folders and files from received path, a null terminated string (e.g. path = “/\0” returns the folders and files from root path; path = “default\0” returns the files and folders from "default" folder)
 
 |	Dir	|	Field			|	Size [offset]	|	Description												|
-|-------|-------------------|-------------------|-----------------------------------------------------------|
+|:-------:|-------------------|-------------------|-----------------------------------------------------------|
 |	&#x1F53B;	|	CommandID		|	1 [0]			|	0x42													|
 |	&#x1F53B;	|	PageNr			|	1 [1]			|	Default 1, if page is out of range returns first page	|
 |	&#x1F53B;	|	Path			|	n [2]			|	Null terminated string path (n - size of path string, max 256 bytes)	|
@@ -215,7 +215,7 @@ Dir: &#x1F53B; \= Host to Board. &#9650; \= Board to Host
 Deletes a file or an empty folder (folder must be empty to remove; first remove its children, then the folder)
 
 |	Dir	|	Field			|	Size [offset]	|	Description												|
-|-------|-------------------|-------------------|-----------------------------------------------------------|
+|:-------:|-------------------|-------------------|-----------------------------------------------------------|
 |	&#x1F53B;	|	CommandID		|	1 [0]			|	0x43													|
 |	&#x1F53B;	|	Path			|	n [1]			|	Null terminated string path (n - size of path string, max 256 bytes)	|
 |		|					|					|															|
@@ -229,7 +229,7 @@ Dir: &#x1F53B; \= Host to Board. &#9650; \= Board to Host
 Deletes all files from a folder (first level only, no recursion)
 
 |	Dir	|	Field			|	Size [offset]	|	Description												|
-|-------|-------------------|-------------------|-----------------------------------------------------------|
+|:-------:|-------------------|-------------------|-----------------------------------------------------------|
 |	&#x1F53B;	|	CommandID		|	1 [0]			|	0x43													|
 |	&#x1F53B;	|	Path			|	n [1]			|	Null terminated string path (n - size of path string, max 256 bytes)	|
 |		|					|					|															|
@@ -247,7 +247,7 @@ Dir: &#x1F53B; \= Host to Board. &#9650; \= Board to Host
 Open a file for reading
 
 |	Dir	|	Field			|	Size [offset]	|	Description										|
-|-------|-------------------|-------------------|---------------------------------------------------|
+|:-------:|-------------------|-------------------|---------------------------------------------------|
 |	&#x1F53B;	|	CommandID		|	1 [0]			|	0x50											|
 |	&#x1F53B;	|	Path			|	n [1]			|	Null terminated string path (n - size of path string, max 256 bytes; e.g. "defaultFont/blast01.waw\0")	|
 |		|					|					|													|
@@ -260,7 +260,7 @@ Dir: &#x1F53B; \= Host to Board. &#9650; \= Board to Host
 Read from an opened for reading file 
 
 |	Dir	|	Field			|	Size [offset]	|	Description										|
-|-------|-------------------|-------------------|---------------------------------------------------|
+|:-------:|-------------------|-------------------|---------------------------------------------------|
 |	&#x1F53B;	|	CommandID		|	1 [0]			|	0x53											|
 |	&#x1F53B;	|	NrReqBytes		|	2 [1]			|	Number of requested bytes to be read from the current offset (currently max 1024)	|
 |	&#x1F53B;	|	OffsetInFile	|	4 [3]			|	Relative offset in current file from where to read	|
@@ -276,7 +276,7 @@ Dir: &#x1F53B; \= Host to Board. &#9650; \= Board to Host
 Open a file for writing, if it doesn't exist it creates it and it’s necessary path (e.g. path = “defaultFont/blast01.wav” creates a folder named "defaultFont" and in it creates a file named "blast01.wav")
 
 |	Dir	|	Field			|	Size [offset]	|	Description										|
-|-------|-------------------|-------------------|---------------------------------------------------|
+|:-------:|-------------------|-------------------|---------------------------------------------------|
 |	&#x1F53B;	|	CommandID		|	1 [0]			|	0x51											|
 |	&#x1F53B;	|	Path			|	n [1]			|	Null terminated string path (n - size of path string, max 256 bytes; e.g. "defaultFont/blast01.waw\0")	|
 |		|					|					|													|
@@ -288,7 +288,7 @@ Dir: &#x1F53B; \= Host to Board. &#9650; \= Board to Host
 Write data content in an opened for write file
 
 |	Dir	|	Field			|	Size [offset]	|	Description										|
-|-------|-------------------|-------------------|---------------------------------------------------|
+|:-------:|-------------------|-------------------|---------------------------------------------------|
 |	&#x1F53B;	|	CommandID		|	1 [0]			|	0x52											|
 |	&#x1F53B;	|	OffsetInFile	|	4 [1]			|	Relative offset where to write in current file (set to 0xFFFFFFFF to ignore the offset and write at current offset)	|
 |	&#x1F53B;	|	NrBytesToWrite	|	2 [5]			|	Number of bytes to write (currently max 1024)	|
@@ -305,7 +305,7 @@ Dir: &#x1F53B; \= Host to Board. &#9650; \= Board to Host
 Close currently opened file (for write or for read)
 
 |	Dir	|	Field			|	Size [offset]	|	Description										|
-|-------|-------------------|-------------------|---------------------------------------------------|
+|:-------:|-------------------|-------------------|---------------------------------------------------|
 |	&#x1F53B;	|	CommandID		|	1 [0]			|	0x54											|
 |		|					|					|													|
 |	&#9650;	|	Error			|	1 [0]			|	Command [error](#error-dictionary)				|
@@ -316,7 +316,7 @@ Dir: &#x1F53B; \= Host to Board. &#9650; \= Board to Host
 Calculate CRC32 of a file; does not require the file to be opened 
 
 |	Dir	|	Field			|	Size [offset]	|	Description										|
-|-------|-------------------|-------------------|---------------------------------------------------|
+|:-------:|-------------------|-------------------|---------------------------------------------------|
 |	&#x1F53B;	|	CommandID		|	1 [0]			|	0x55											|
 |	&#x1F53B;	|	Path			|	n [1]			|	Null terminated string path (n - size of path string, max 256 bytes; e.g. "defaultFont/blast01.waw\0")	|
 |		|					|					|													|
@@ -330,7 +330,7 @@ Dir: &#x1F53B; \= Host to Board. &#9650; \= Board to Host
 (work in progress)
 
 |	Value	|  			 Error				|	Description 		                                                                                                                                                                                                                                                                   	|
-|-----------|-------------------------------|-----------------------------------------------------------------------------------------------|
+|:-----------:|-------------------------------|-----------------------------------------------------------------------------------------------|
 |	0x00	|	trOK						|	All good – transaction OK																	|
 |	0x01	|	trOpenFirst					|	A read or write command was issued without previously opening a file for writing or reading	|
 |	0x02	|	trAlreadyOpen				|	A file is currently opened																	|
