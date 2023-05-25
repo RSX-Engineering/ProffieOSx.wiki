@@ -1,194 +1,117 @@
 @startuml 
-title Power Manager
-skinparam TitleFontSize 30
+title Power Manager Sequence Diagram
+' skinparam TitleFontSize 30
 
-control looper order 10
-participant "pmLooper\n:PMLooper" as looperobject order 20
-participant ":xPowerManager" as powerman order 30
- 
 
-== Power request ==
-?o-> powerman : requestPower()
+participant ":xPowerSubscriber" as subscriber order 30
+participant ":xPowerDomain" as domain order 20
+participant "powerman\n:xPowerManager" as powerman order 10
+
+=== Setup ==
+?o-> powerman : Setup()
 activate powerman
-    note over powerman #White
-        update <i><b>.state
-        store request time
-    end note
-?x<- powerman
+    group repeat [all domains]
+        powerman -> domain : Setup()
+        activate domain
+        powerman <- domain 
+        deactivate domain
+    end group
+    powerman -> powerman : Activate()        
+    activate powerman
+        group repeat [Each startup domain]
+            powerman -\ domain : ResetTimeout()
+            powerman -\ domain : SetPower(true)
+        end group
+        group repeat [Each subscriber ON]
+            powerman --\ subscriber : PwrOn_Callback()
+        end group         
+    powerman <[hidden]- powerman
+    deactivate powerman
 deactivate powerman
 
-== Auto sleep & wakeup ==
-?o-> looper : DoLoop()
-activate looper
-    looper -> looperobject : Loop()
-    activate looperobject
-    looperobject -> powerman : loop()
-    activate powerman
-        group repeat [each power user]
-            powerman -> powerman : checkTimeout()
-            activate powerman
-            deactivate powerman
-        end group
-        group opt [all power domains expired]
-            powerman -> powerman : DoKillPower()
-            activate powerman
+
+
+=== Power Request ==
+subscriber o-> subscriber : RequestPower()
+activate subscriber
+    group repeat [each subscribed domain]
+        subscriber -> domain : ResetTimeout()
+        activate domain
+        subscriber <- domain
+        deactivate domain
+
+        group opt [domain off]
+            subscriber -> domain : SetPower(on)
+            activate domain                
+            subscriber <- domain
+            deactivate domain            
+        end group        
+    end group
+
+ group opt [any domain turned on]
+    subscriber -> subscriber : PwrOn_Callback()
+    subscriber <-[hidden] subscriber 
+    deactivate subscriber         
+end group
+
+
+subscriber <-[hidden] subscriber 
+deactivate subscriber
+
+
+
+=== Auto power off ==
+?o-> powerman : Loop()
+activate powerman
+
+    group repeat [each domain with HoldPower()=false]
+        powerman -> domain : CheckTimeout()
+        activate domain
+            ' group opt [timed-out]
+            '     domain -> domain : SetPower(off)
+            ' end group
+        powerman <- domain
+        deactivate domain       
+    end group
+
+    group repeat [each subscriber that will turn OFF]
+        powerman -> subscriber : PwrOff_Callback()
+        activate subscriber
+        powerman <- subscriber 
+        deactivate subscriber
+    end group
+
+     group repeat [each domain that will turn OFF]
+        powerman -> domain : SetPower(off)     
+        activate domain
+        powerman <- domain 
+        deactivate domain        
+    end group   
+
+    group opt [all domains OFF]
+        powerman -> powerman : <back:LightPink> CPU_DeepSleep() 
+        activate powerman #LightPink
+            ... <Color:Red><b> STOP MODE  .......... ...
+            powerman <-[#Blue]-x] : <color:blue>pwrWakeUp_RTC()
+            activate powerman #LightBlue
                 note over powerman #White
-                    call xKillPower() on all children
+                    * Check charging state
+                    * If charging: wake up
                 end note
             powerman <-[hidden] powerman
             deactivate powerman
-
-            powerman -> powerman : <back:LightPink> cpu_EnterSTOP0Mode() 
-            activate powerman #LightPink
-        
-                note over powerman #LightPink
-                    CPU deep sleep
-                end note
-                ...
-                powerman <-[#Blue]-x? : <color:blue>powerBtn_Wakeup()\n<color:blue>serial_Wakeup() 
-                activate powerman
-                powerman <-[hidden] powerman
-
-                deactivate powerman
-
-            deactivate powerman
-
-            powerman -> powerman : DoReestablishPower()
-            activate powerman
-                note over powerman #White
-                    call xReestablishPower() on all children
-                end note
+            ... 
+            == Wake up ==
+            powerman <-[#Blue]-x] : <color:blue>pwrWakeUp_BTN()     / \n<color:blue>pwrWakeUp_SER()     
+            activate powerman #LightBlue
             powerman <-[hidden] powerman
             deactivate powerman
-        end group
-    looperobject <- powerman 
-    deactivate powerman
-    looper <- looperobject
-    deactivate looperobject 
-?<-- looper
-deactivate looper
+        deactivate powerman
 
-' == Set profile ==
-' ?o-> profile : SetUserProfile()
-' activate profile
-'     ' ReadProfile()
-'     profile -> profile : <back:LightGreen><b>ReadProfile()
-'     activate profile #LightGreen
-'         profile -> reader 
-'         activate reader
+        powerman -> powerman : Activate()     
 
-'         profile <- reader : Open()\nFindEntry()\nReadEntry()\nClose()
-'         destroy reader
-'         deactivate reader
-'     deactivate profile
-    
-'     ' LoadActivePresets()
-'     profile -> profile : <back:LightGreen><b>LoadActivePresets() 
-'     activate profile #LightGreen
-'         profile -> reader 
-'         activate reader
-
-'         profile <- reader : Open()\nFindEntry()\nReadEntry()\nClose()
-'         destroy reader
-'         deactivate reader
-
-'         profile <-> presets : resize()
-
-'         profile -> reader : Open()
-'         activate reader
-'             group repeat [each preset in active table]
-'                 profile -> presets : FastRead()
-'                 activate presets
-'                     presets <-> reader : FindEntry()\nReadEntry()
-'                     presets -> presets : <back:LightBlue><b>AssignStylesToBlades()
-'                     activate presets #LightBlue
-'                         ' presets <-> style : GetStyle()\nGetDefaultStyle()
-'                         note over presets #White
-'                             1. Find all installed blades
-'                             2. Find all styles referenced by preset
-'                             3. Assign a style to each installed blade
-'                             4. If (3) fails, assigned default style
-'                         end note
-'                     presets <[hidden]- presets
-
-'                     deactivate presets
-'                 profile <- presets
-'                 deactivate presets
-                
-'                 profile -> presets : CheckSounds()
-'                 activate presets
-'                     note over presets #White
-'                         1. Check font, replace with default if not found
-'                         2. Check track, disable if not found
-'                     end note
-'                 profile <- presets 
-'                 deactivate presets
-                
-'             end group
-'         profile <- reader : Close()
-'         destroy reader
-'         deactivate reader
-
-'     deactivate profile
-' deactivate profile
-
-' == Set preset ==
-' ?o-> prop : ActivateBlades()
-' activate prop
-'     group repeat [each installed blade]
-'         prop -> blade : Activate()
-'         activate blade
-'         prop <- blade 
-'         deactivate blade
-'     end group
-' deactivate prop
-
-' ?o-> prop : ChangePreset()
-' activate prop
-'     prop -> prop : <back:LightPink><b>FreeBladeStyles()
-'     activate prop #LightPink
-'         group repeat [each installed blade]
-'         prop -> blade : UnSetStyle()
-'         activate blade
-'         prop <- blade 
-'         deactivate blade
-'         note over prop #White
-'             delete <i>BladeStyle*
-'         end note
-'     end group   
-'     deactivate prop
-
-'     prop -> prop : <back:LightPink><b>AllocateBladeStyles()
-'     activate prop #LightPink
-'         group repeat [each installed blade]
-'         create StyleFactory order 25
-'         prop -> StyleFactory : make()
-'         activate StyleFactory
-'         prop <- StyleFactory : <i>BladeStyle*
-'         deactivate StyleFactory
-
-'         prop -> blade : SetStyle()
-'         activate blade
-'         prop <- blade 
-'         deactivate blade
-'     end group   
-'     deactivate prop
-
-'     prop -> saberbase : SetVariation()
-'     activate saberbase
-'     prop <- saberbase 
-'     deactivate saberbase
-
-'     prop -> prop : <back:LightPink><b>chdir()
-'     activate prop #LightPink
-'         note over prop #White
-'             Change sound font
-'         end note
-'     prop <[hidden]- prop
-'     deactivate prop
-
-
-' deactivate prop
+    end group
+deactivate powerman
 
 
 

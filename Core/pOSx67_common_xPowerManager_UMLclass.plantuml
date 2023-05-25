@@ -1,98 +1,126 @@
 @startuml 
-title xPowerManager
-skinparam TitleFontSize 30
+title xPowerManager Class Diagram
+' skinparam TitleFontSize 30
 skinparam linetype ortho
 ' footer "ProffieOS v6.7x"
 hide struct methods
 hide <<global>> circle
-hide <<uses>> methods
-hide <<uses>> circle
+hide <<inherits>> methods
+hide <<inherits>> circle
 hide enum methods
 allow_mixing
 skinparam dpi 120
 
 
-class xPowerManager {
-    -domain : PowerDomain <color:Gray> // power domain: CPU, audio, SD, etc.
-    -{static}state : uint32 <color:Gray> // binary map of active 'PowerDomain' flags
-    -{static}wakeUpSource : WKSource <color:Gray> // wake-up source identifier
-    -lastRequest : uint32 <color:Gray> // time when power was last requested [millis]
-    -scheduled_timeout : uint32 <color:Gray> // time to maintain power after a request [millis]
-    -nameFunction : char* <color:Gray> // name of resource using power
-    -next_xPowerManagers : xPowerManager* <color:Gray> // link for list of power managers
-    +xPowerManager(type:PowerDomain)
-    +xPowerManager(type:PowerDomain, timeout:uint32)
-    +xPowerManager(type:PowerDomain, timeout:uint32, name:char*)
-    +~xPowerManager()
-    #{abstract}xKillPower() <color:Gray> // Resource-dependent action to turn power OFF
-    #{abstract}xReestablishPower() <color:Gray> // Resource-dependent action to turn power ON
-    +{static}DoKillPower() <color:Gray> // Call 'xKillPower' for all power managers
-    +{static}DoReestablishPower() <color:Gray> // Call 'xReestablishPower' for all power managers
-    +setSHTime(timeout:uint32) <color:Gray> // Set power timeout [millis]
-    +requestPower() <color:Gray> // Request to turn power ON and keep it on until timeout
-    +reset() <color:Gray> // Clear states
-    +printTime() <color:Gray> // Print timing information for this power manager
-    +{static}PrintRequestedTime() <color:Gray> // Print timing information for all power managers
-    +checkTimeout() : bool <color:Gray> // Verify if this power manager timed out
-    +{static}loop() <color:Gray> // 
-    +{static}cpu_EnterSTOP0Mode(STOPEntry:uint8) <color:Gray> // Put CPU in deep sleep
-    +{static}powerBtn_Wakeup(context:void*) <color:Gray> // ISR to wake up from button
-    +{static}serial_Wakeup(context:void*) <color:Gray> // ISR to wake up from serial
-    -xLink()  <color:Gray> // 
-    -xUnLink() <color:Gray> // 
+map PDType <<enum>> {
+    pwr4_none => 0
+    pwr4_CPU => 00000001
+    pwr4_SD => 00000010
+    pwr4_Booster => 00000100
+    pwr4_Amplif => 00001000
+    pwr4_Pixel => 00010000
+    pwr4_Charger => 00100000
 }
 
-map PowerDomain <<enum>> {
-    pwr4_Pixel => 00000001
-    pwr4_Audio => 00000010
-    pwr4_SDCard => 00000100
-    pwr4_CPU => 00001000
-    pwr4_Motion => 00010000
+
+class xPowerDomain {
+    -countdownTimer : uint32 <color:Gray> // Millis timer for auto-power-off
+    -next : xPowerDomain* <color:Gray> // link for list
+    #Setup() <color:Gray> // Override to provide domain-specific setup 
+    #timeout() : uint32 <color:Gray> // Override to change default timeout
+    +xPowerDomain() <color:Gray> // Constructor lists subscriber in powerman.domains
+    +{abstract}id() : PDType <color:Gray> // domain type flag, must be unique for each registered domain
+    +{abstract}name() : char* <color:Gray> // String identifier, also unique
+    +{abstract}SetPower(newState:bool) <color:Gray> // Sets power state
+    +ResetTimeout(timeout:uint32) : bool <color:Gray> // Adds specified timeout to the expire time
+    +CheckTimeout() : bool <color:Gray> // Check expire time and turn power off if needed
 }
+
+class "<i>DOMAINS" as domains <<inherits>> #GhostWhite {
+    xpd_pixel : PowerDomain_Pixel <color:Gray> // pwr4_Pixel, "PIX"
+    xpd_amp : PowerDomain_Amplif <color:Gray> // pwr4_Amplif, "AMP"
+    xpd_boost : PowerDomain_Booster <color:Gray> // pwr4_Booster, "BST"
+    xpd_sd : PowerDomain_SD <color:Gray> // pwr4_SD, "SD"
+    xpd_cpu : PowerDomain_CPU <color:Gray> // pwr4_CPU, "CPU"
+}
+note bottom of domains 
+    Must override id(), name() and SetPower()
+    May override Setup()
+end note
+
+xPowerDomain <|-- domains
+
+class xPowerSubscriber {
+    -subscribedDomains : PDType_base <color:Gray> // binary map of PDType flags
+    -next : xxPowerSubscriber* <color:Gray> // Link for list
+    #name() : char* <color:Gray> // Subscriber's name, defined by child 
+    #HoldPower() : bool <color:Gray> // Override to pause timeout by returning true
+    #PwrOn_Callback() <color:Gray> // Subscriber-specific code to be executed when subscriber power goes ON
+    #PwrOff_Callback() <color:Gray> // Subscriber-specific code to be executed when subscriber power goes OFF
+    +xPowerSubscriber(domains:PDType) <color:Gray> // List in powerman.subscribers and subscribe to domains
+    +IsOn() <color:Gray> // Check if all the subscribed domains are active
+    +RequestPower(timeout:uint32*) : bool <color:Gray> // Keep power ON until timeout on all subscribed domains
+}
+
+class "<i>SUBSCRIBERS" as subscribers <<inherits>> #GhostWhite {
+    : WS2811_Blade
+    dac : LS_DAC
+    sdcard : SDCard
+    gyroscope : LSM6DS3H
+    prop : PropBase
+    parser : Parser<>
+    charger : xBatteryCharger
+}
+note bottom of subscribers 
+    May override PwrOn_Callback() and PwrOff_Callback()
+    May override HoldPower()
+end note
+
+xPowerSubscriber <|-- subscribers
+
+
+
 
 map WKSource <<enum>> {
     wakeUp_none => 0
     wakeUp_button => 1
     wakeUp_serial => 2
-}
-
-
-class PMLooper{
-    +name() : char*
-    +Loop()
+    wakeUp_rtc => 3
 }
 
 class Looper #GhostWhite {}
 
-Looper <|-- PMLooper
-PMLooper "<<uses>>\nLoop()" ..>  xPowerManager 
-
-
-class config as "xPowerManager.h" <<global>>   {
-   **xPowerManagers** : xPowerManager* <color:Gray> // linked list
-   pmLooper : PMLooper <color:Gray> // inherits 'Looper'
+class xPowerManager {
+    -powerState : PDType <color:Gray> // binary map of all active 'PDType' flags
+    -{static}wakeUpSource : WKSource
+    -domains : xPowerDomain* <color:Gray> // linked list of power domains
+    -subscribers : xPowerSubscriber* <color:Gray> // linked list of power subscribers
+    -lastLoopTime : uint32 <color:Gray> // time keeper
+    -{static}savePORTState(savedPort : GPIO_TypeDef, targetPortAddr:uint32)
+    -{static}restorePORTXState(savedPort : GPIO_TypeDef, targetPortAddr:uint32) 
+    -{static}initWakeups() // Set deep sleep wake-up sources
+    -{static}deinitWakeups() // Desable deep sleep wake-up
+    -{static}pwrWakeUp_BTN(context:void*) <color:Gray> // ISR for button wake-up
+    -{static}pwrWakeUp_SER(context:void*) <color:Gray> // ISR for serial wake-up
+    -{static}pwrWakeUp_RTC() <color:Gray> // ISR for real-time-clock wake-up
+    -{static}CPU_DeepSleep() <color:Gray> // Go to sleep and wake up
+    +xPowerManager() 
+    +name() : char*  <color:Gray> // Provided by child
+    +Activate() <color:Gray> // Turns ON domains at boot and return from sleep    
+    +Setup() <color:Gray> // Setup each domain and activate
+    +Loop() <color:Gray> // Check timeouts and turn off domains
 }
 
-xPowerManager *-l PowerDomain
-xPowerManager *-r WKSource
-config o-d- xPowerManager
-config *- PMLooper
+Looper <|-- xPowerManager
+xPowerManager o-- xPowerSubscriber
+xPowerManager <.. xPowerSubscriber : <<friend>>
+xPowerManager o-- xPowerDomain
+xPowerManager <.. xPowerDomain : <<friend>>
 
-class "<i>CHILDREN" as child <<uses>> #GhostWhite {
-    Amplifier
-    Booster
-    SDCard
-    WS2811_Blade
-    LSM6DS3H
-    Ultrasaber
-    Parser
-}
-note right of child 
-    Must override:
-    * xKillPower()
-    * xReestablishPower()
-end note
-xPowerManager <|-- child
+xPowerManager <- WKSource 
+xPowerManager <-l PDType
+xPowerDomain <-- PDType
+
 
 
 

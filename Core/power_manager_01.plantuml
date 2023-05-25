@@ -1,0 +1,38 @@
+@startuml
+
+map "<b>Power Domains" as Domains {
+    xpd_pixel => PowerDomain_Pixel 
+    xpd_amp => PowerDomain_Amplif 
+    xpd_boost => PowerDomain_Booster
+    xpd_sd => PowerDomain_SD
+    xpd_cpu => PowerDomain_CPU
+}
+
+map "<b>Power Subscribers" as Subscribers {
+    blade => WS2811_Blade
+    dac => LS_DAC
+    sdcard => SDCard
+    gyroscope => LSM6DS3H
+    prop => PropBase
+    parser => Parser
+    charger => xBatteryCharger
+}
+Subscribers -r[hidden]-> Domains
+
+Subscribers::blade --> Domains::xpd_pixel
+Subscribers::dac --> Domains::xpd_amp
+Subscribers::dac --> Domains::xpd_boost
+Subscribers::sdcard --> Domains::xpd_sd
+Subscribers::gyroscope --> Domains::xpd_cpu
+Subscribers::prop --> Domains::xpd_cpu
+Subscribers::parser --> Domains::xpd_cpu
+Subscribers::charger --> Domains::xpd_cpu
+
+object pwrWakeUp_BTN { 
+    pwrWakeUp_SER
+    ---
+    pwrWakeUp_RTC
+}
+pwrWakeUp_BTN .l.> Domains : <<wake_up>>
+
+@enduml
